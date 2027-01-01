@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#4f46e5" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<title>FUDYN 社媒驾驶舱 V7</title>
+<style>
+:root{
+  --bg:#f1f5f9;--panel:#fff;--panel-2:#f8fafc;--border:#e2e8f0;
+  --text:#0f172a;--text-2:#64748b;--text-3:#94a3b8;
+  --primary:#4f46e5;--primary-soft:#eef2ff;--primary-2:#6366f1;
+  --success:#16a34a;--success-soft:#dcfce7;--warn:#d97706;--warn-soft:#fef3c7;
+  --danger:#dc2626;--danger-soft:#fee2e2;--info:#0891b2;--info-soft:#cffafe;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
+  --radius:14px;--radius-sm:9px;--sidebar-bg:#0f172a;--sidebar-text:#cbd5e1;
+}
+[data-theme="dark"]{
+  --bg:#0b1120;--panel:#111827;--panel-2:#0f172a;--border:#1f2937;
+  --text:#e5e7eb;--text-2:#94a3b8;--text-3:#64748b;--primary:#818cf8;
+  --primary-soft:#1e1b4b;--primary-2:#a5b4fc;--success:#4ade80;--success-soft:#052e16;
+  --warn:#fbbf24;--warn-soft:#422006;--danger:#f87171;--danger-soft:#450a0a;
+  --info:#22d3ee;--info-soft:#083344;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  --sidebar-bg:#0a0f1d;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Roboto,sans-serif;
+  background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+#app{display:flex;height:100vh;overflow:hidden}
+/* sidebar */
+#sidebar{width:216px;flex:0 0 216px;background:var(--sidebar-bg);color:var(--sidebar-text);
+  display:flex;flex-direction:column;padding:14px 10px;overflow-y:auto;z-index:40}
+.brand{display:flex;gap:9px;align-items:center;padding:6px 8px 16px}
+.brand-logo{width:34px;height:34px;border-radius:10px;background:var(--primary);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;letter-spacing:.5px}
+.brand-name{color:#fff;font-weight:700;font-size:14px}
+.brand-sub{font-size:11px;color:#64748b}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:9px;
+  color:var(--sidebar-text);font-size:13.5px;cursor:pointer;margin-bottom:2px;user-select:none}
+.nav-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav-item.active{background:var(--primary);color:#fff;font-weight:600}
+.nav-item .ico{width:16px;text-align:center;font-size:13px;opacity:.9}
+.nav-item .cnt{margin-left:auto;font-size:11px;background:rgba(255,255,255,.14);padding:1px 6px;border-radius:8px}
+.sidebar-foot{margin-top:auto;padding:12px 8px;font-size:11px;color:#64748b;line-height:1.6}
+/* content */
+#content{flex:1;display:flex;flex-direction:column;min-width:0}
+#topbar{height:56px;background:var(--panel);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;padding:0 18px;flex:0 0 56px}
+#menu-toggle{display:none;border:1px solid var(--border);background:var(--panel);color:var(--text);
+  border-radius:8px;width:34px;height:32px;cursor:pointer;font-size:15px}
+.topbar-title{font-size:15px;font-weight:700;flex:1}
+.chip-mini{font-size:11.5px;color:var(--text-2);background:var(--panel-2);border:1px solid var(--border);
+  padding:3px 9px;border-radius:20px}
+#main{flex:1;overflow-y:auto;padding:20px 22px 60px}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+  margin-bottom:16px;flex-wrap:wrap}
+.page-head h2{font-size:19px;font-weight:700}
+.page-head .sub{color:var(--text-2);font-size:13px;margin-top:4px;max-width:760px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card-pad{padding:16px}
+.card-title{font-size:13.5px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.grid{display:grid;gap:12px}
+.cols-4{grid-template-columns:repeat(4,1fr)}
+.cols-3{grid-template-columns:repeat(3,1fr)}
+.cols-2{grid-template-columns:repeat(2,1fr)}
+.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mt10{margin-top:10px}.mt14{margin-top:14px}
+.stat{position:relative;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px 16px;box-shadow:var(--shadow);overflow:hidden}
+.stat .label{color:var(--text-2);font-size:12.5px}
+.stat .value{font-size:26px;font-weight:800;margin-top:4px;letter-spacing:.5px}
+.stat .hint{font-size:11.5px;color:var(--text-3);margin-top:2px}
+.stat .bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--primary)}
+.btn{height:34px;padding:0 13px;border-radius:var(--radius-sm);border:1px solid var(--border);
+  background:var(--panel);color:var(--text);font-size:13px;cursor:pointer;display:inline-flex;
+  align-items:center;gap:6px;font-family:inherit}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-2);color:#fff}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.sm{height:29px;padding:0 10px;font-size:12.5px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:2px 8px;border-radius:20px;
+  border:1px solid var(--border);background:var(--panel-2);color:var(--text-2);font-weight:600;white-space:nowrap}
+.b-idea{background:var(--panel-2);color:var(--text-2)}
+.b-filmed{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
+.b-edited{background:var(--info-soft);color:var(--info);border-color:var(--info)}
+.b-sched{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}
+.b-posted{background:var(--success-soft);color:var(--success);border-color:var(--success)}
+.b-warn{background:var(--warn-soft);color:var(--warn);border-color:var(--warn)}
+.b-ok{background:var(--success-soft);color:var(--success);border-color:var(--success)}
+.b-bad{background:var(--danger-soft);color:var(--danger);border-color:var(--danger)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--text-2);margin-bottom:5px}
+input,select,textarea{width:100%;font-family:inherit;font-size:13.5px;color:var(--text);
+  background:var(--panel);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 10px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--primary)}
+textarea{resize:vertical;line-height:1.55}
+.small{font-size:12px}.muted{color:var(--text-2)}.tiny{font-size:11px;color:var(--text-3)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.divider{height:1px;background:var(--border);margin:12px 0}
+.empty{text-align:center;color:var(--text-3);padding:36px 16px}
+.empty .big{font-size:34px;margin-bottom:8px}
+/* tabs */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tab{padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:var(--panel);
+  font-size:12.5px;cursor:pointer;color:var(--text-2);user-select:none}
+.tab.active{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600}
+/* calendar */
+.cal-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cal-col{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+  min-height:200px;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.cal-head{padding:8px 9px;border-bottom:1px solid var(--border);font-size:12.5px;font-weight:700;
+  display:flex;justify-content:space-between;align-items:center}
+.cal-head .d{color:var(--text-3);font-weight:500;font-size:11px}
+.cal-head.today{background:var(--primary-soft);color:var(--primary)}
+.cal-body{padding:7px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cal-item{border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:8px;
+  padding:6px 7px;background:var(--panel-2);cursor:pointer;font-size:12px;line-height:1.35}
+.cal-item:hover{border-color:var(--primary)}
+.cal-item .t{font-weight:600;font-size:12px;margin-bottom:3px;display:block}
+.cal-item .p{font-size:10.5px;color:var(--text-3)}
+.cal-add{width:100%;border:1px dashed var(--border);background:transparent;color:var(--text-3);
+  border-radius:8px;height:26px;cursor:pointer;font-size:12px}
+.cal-add:hover{color:var(--primary);border-color:var(--primary)}
+/* list */
+.list-row{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--border)}
+.list-row:last-child{border-bottom:0}
+.list-row .h{font-weight:600;font-size:13.5px}
+.list-row .sub{font-size:12px;color:var(--text-2);margin-top:2px}
+/* kanban */
+.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kcol{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius);padding:9px;min-height:120px}
+.kcol h4{font-size:12.5px;margin-bottom:8px;color:var(--text-2)}
+.kcard{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:9px;
+  margin-bottom:7px;font-size:12.5px;box-shadow:0 1px 2px rgba(15,23,42,.04);cursor:pointer}
+/* modal */
+#modal-root{position:fixed;inset:0;display:none;z-index:80}
+#modal-root.open{display:block}
+.modal-mask{position:absolute;inset:0;background:rgba(15,23,42,.45)}
+.modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--panel);
+  border-radius:16px;box-shadow:0 20px 60px rgba(15,23,42,.3);width:min(660px,92vw);
+  max-height:88vh;display:flex;flex-direction:column}
+.modal-head{padding:14px 18px;border-bottom:1px solid var(--border);font-weight:700;font-size:14.5px;
+  display:flex;justify-content:space-between;align-items:center}
+.modal-body{padding:16px 18px;overflow-y:auto}
+.modal-foot{padding:12px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.x{cursor:pointer;color:var(--text-3);font-size:18px;line-height:1}
+#toast-root{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:100;
+  display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:#0f172a;color:#fff;padding:9px 16px;border-radius:10px;font-size:13px;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:80vw}
+.toast.err{background:#b91c1c}.toast.ok{background:#166534}
+/* misc */
+pre.copy{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:11px 12px;font-size:12.5px;white-space:pre-wrap;line-height:1.6;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;max-height:340px;overflow:auto}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:var(--panel-2);
+  border:1px solid var(--border);color:var(--text-2);margin-right:4px}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.hl{background:var(--warn-soft);color:var(--warn);padding:9px 12px;border-radius:10px;font-size:12.5px;
+  border:1px solid var(--warn);margin-bottom:14px}
+@media(max-width:1080px){.cols-4{grid-template-columns:repeat(2,1fr)}.cols-3{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){
+  #sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);transition:.2s;width:240px;flex-basis:240px}
+  #sidebar.open{transform:none}
+  #menu-toggle{display:inline-flex;align-items:center;justify-content:center}
+  #main{padding:14px 14px 60px}
+  .cols-4,.cols-3,.cols-2{grid-template-columns:1fr}
+  .cal-week{grid-template-columns:1fr}
+  .cal-col{min-height:auto}
+  .kanban{grid-template-columns:1fr}
+  .overlay{position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:35}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">FD</div>
+      <div>
+        <div class="brand-name">社媒驾驶舱</div>
+        <div class="brand-sub">V7 · 公司获客线</div>
+      </div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="sidebar-foot">
+      <div id="foot-status">本地存储 · 未同步</div>
+      <div style="margin-top:6px;cursor:pointer" id="theme-toggle">🌓 切换主题</div>
+    </div>
+  </aside>
+  <div id="content">
+    <header id="topbar">
+      <button id="menu-toggle">☰</button>
+      <div class="topbar-title" id="page-title">今日</div>
+      <span class="chip-mini" id="top-chip">fudyn.com</span>
+    </header>
+    <main id="main"></main>
+  </div>
+</div>
+<div id="modal-root"><div class="modal-mask" data-close></div><div class="modal" id="modal-box"></div></div>
+<div id="toast-root"></div>
+<script>
+'use strict';
+/* ============ 基础工具 ============ */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const pad = n => String(n).padStart(2,'0');
+const dkey = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+const today = () => dkey(new Date());
+const addDays = (d,n) => { const x = new Date(d.getTime()); x.setDate(x.getDate()+n); return x; };
+const WEEK_CN = ['周日','周一','周二','周三','周四','周五','周六'];
+const uid = p => p + '-' + Math.random().toString(36).slice(2,8) + Date.now().toString(36).slice(-3);
+
+function toast(msg, type){
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type||'');
+  el.textContent = msg;
+  $('#toast-root').appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='.3s'; setTimeout(()=>el.remove(),320); }, 2200);
+}
+function toast2(title, msg, type){ toast(title + (msg ? '：' + msg : ''), type); }
+
+/* ============ 数据层 ============ */
+const KEY = 'fudyn.social.v7';
+
+const PLATFORMS = {
+  fb:{name:'Facebook', icon:'f', color:'#1877f2'},
+  ig:{name:'Instagram', icon:'◎', color:'#d62976'},
+  tt:{name:'TikTok', icon:'♪', color:'#111827'},
+  yt:{name:'YouTube', icon:'▶', color:'#e11d48'},
+  dy:{name:'抖音', icon:'抖', color:'#111827'},
+  xhs:{name:'小红书', icon:'红', color:'#e11d48'},
+  sph:{name:'视频号', icon:'视', color:'#16a34a'},
+  wa:{name:'WhatsApp/老客户', icon:'✆', color:'#25d366'},
+  site:{name:'独立站', icon:'🌐', color:'#0891b2'}
+};
+const STATUS = {
+  idea:{label:'待拍', cls:'b-idea', next:'filmed'},
+  filmed:{label:'待剪', cls:'b-filmed', next:'edited'},
+  edited:{label:'待发', cls:'b-edited', next:'sched'},
+  sched:{label:'已排期', cls:'b-sched', next:'posted'},
+  posted:{label:'已发布', cls:'b-posted', next:null}
+};
+const FORM = {
+  qa:'客户问答型', compare:'参数对比型', site:'交机现场型', d3:'3D 讲解型'
+};
+
+function seedDB(){
+  const t0 = new Date();
+  const mk = (offset, time, title, form, plat, status, model) => ({
+    id: uid('c'), date: dkey(addDays(t0, offset)), time: time||'10:00',
+    title, form, plat: plat, model: model||'', status: status||'idea',
+    qaId:'', videoLink:'', link:'', notes:'', copies:{zh:'',en:''}
+  });
+  const items = [
+    mk(0,'10:00','X30 越野叉车 35% 坡道作业实拍','qa',['fb','ig','dy'],'filmed','X30 4WD'),
+    mk(0,'18:30','2WD 还是 4WD：客户最常问的那个问题','qa',['tt','yt','xhs'],'idea','X25B/X30A'),
+    mk(1,'10:00','一个 40HQ 能装几台 3T 叉车','compare',['fb','dy','sph'],'idea','X30'),
+    mk(1,'19:00','ZL30 装载机折腰转向机构（3D L2 动画）','d3',['yt','site'],'idea','ZL30'),
+    mk(2,'10:00','破碎锤 PS100 装 8-13 吨挖机现场','site',['fb','dy'],'edited','PS100'),
+    mk(3,'10:00','印尼客户提机：装柜到港全过程','site',['fb','ig','tt'],'posted','X30'),
+    mk(4,'19:00','铲斗快换属具 30 秒换装','compare',['dy','xhs','tt'],'idea','快换属具'),
+    mk(6,'10:00','CE 认证与出口手续，一次说清','qa',['fb','yt'],'idea','全系')
+  ];
+  const qa = [
+    {id:uid('qa'), zh:'2WD 和 4WD 越野叉车有什么区别？我该买哪个？', en:'What is the difference between 2WD and 4WD rough-terrain forklift?',
+     model:'X25B/X30B vs X25A/X30A', scope:'属具/整车', source:'WhatsApp 印尼客户 2026-12',
+     answerZh:'平地和缓坡选 2WD 更划算；泥地、坡道、工地选 4WD，爬坡能力更强。', 
+     answerEn:'2WD is the value choice for flat yards; 4WD handles mud, slopes and site work.',
+     verified:false, slug:'2wd-vs-4wd-rough-terrain-forklift', pageStatus:'draft', hits:0},
+    {id:uid('qa'), zh:'你们的叉车能在 35% 的坡上作业吗？', en:'Can your forklift work on a 35% slope?',
+     model:'X30 4WD', scope:'整车', source:'Facebook 私信 2026-12',
+     answerZh:'4WD 型号爬坡能力更强，具体坡度与载重组合需按工况核算。',
+     answerEn:'4WD models handle steeper grades; exact grade/load combination depends on your site.',
+     verified:false, slug:'forklift-gradeability-35-percent', pageStatus:'todo', hits:0},
+    {id:uid('qa'), zh:'伸缩臂叉车在最大臂长时还能举多重？', en:'How much can the telehandler lift at full reach?',
+     model:'伸缩臂叉车', scope:'整车', source:'阿里询盘 2026-12',
+     answerZh:'需按载荷曲线说明，不同臂长/角度对应不同载荷。', answerEn:'Load capacity depends on the load chart at each reach and angle.',
+     verified:false, slug:'telehandler-load-chart-explained', pageStatus:'todo', hits:0},
+    {id:uid('qa'), zh:'你们提供备件吗？多久能到？', en:'Do you supply spare parts and how fast?',
+     model:'全系', scope:'售后', source:'老客户邮件 2026-11',
+     answerZh:'常用易损件常备库存，具体到货时间按目的港与品类确认。', answerEn:'Fast-moving parts are stocked; lead time depends on port and part.',
+     verified:false, slug:'spare-parts-lead-time', pageStatus:'draft', hits:0},
+    {id:uid('qa'), zh:'一个 40HQ 能装几台 3 吨叉车？', en:'How many 3T forklifts fit in one 40HQ?',
+     model:'X30', scope:'物流', source:'WhatsApp 中东客户 2026-12',
+     answerZh:'按车型拆装方式核算，需按具体型号给出装柜方案。', answerEn:'Depends on model and dismantling method; we provide a loading plan per model.',
+     verified:false, slug:'40hq-loading-plan-3t-forklift', pageStatus:'todo', hits:0},
+    {id:uid('qa'), zh:'发动机可以选全柴还是康明斯？', en:'Can I choose Quanchai or Cummins engine?',
+     model:'X30/ZL30', scope:'配置', source:'询盘邮件 2026-11',
+     answerZh:'按机型可选配置，最终以当期配置表为准。', answerEn:'Engine options vary by model; final configuration follows the current spec sheet.',
+     verified:false, slug:'engine-options-quanchai-cummins', pageStatus:'todo', hits:0},
+    {id:uid('qa'), zh:'有 CE 认证吗？能出欧洲吗？', en:'Do you have CE certificate?', model:'全系', scope:'认证',
+     source:'Instagram 私信 2026-12',
+     answerZh:'认证范围按机型与目的国确认，证书编号可核实后提供。', answerEn:'Certification scope depends on model and destination; certificate numbers available on verification.',
+     verified:false, slug:'ce-certification-scope', pageStatus:'todo', hits:0},
+    {id:uid('qa'), zh:'交期多久？', en:'What is your lead time?', model:'全系', scope:'交付',
+     source:'WhatsApp 高频问题', answerZh:'按机型与排产情况确认，标准机型与定制机型不同。',
+     answerEn:'Lead time depends on model and production schedule.', verified:false,
+     slug:'lead-time-by-model', pageStatus:'todo', hits:0}
+  ];
+  // 把示例内容卡挂到对应的问答上，避免脚本取错口径
+  const qaBySlug = {};
+  qa.forEach(q => { qaBySlug[q.slug] = q.id; });
+  if(items[0] && qaBySlug['forklift-gradeability-35-percent']) items[0].qaId = qaBySlug['forklift-gradeability-35-percent'];
+  if(items[1] && qaBySlug['2wd-vs-4wd-rough-terrain-forklift']) items[1].qaId = qaBySlug['2wd-vs-4wd-rough-terrain-forklift'];
+  if(items[2] && qaBySlug['40hq-loading-plan-3t-forklift']) items[2].qaId = qaBySlug['40hq-loading-plan-3t-forklift'];
+  if(items[7] && qaBySlug['ce-certification-scope']) items[7].qaId = qaBySlug['ce-certification-scope'];
+
+  const assets = [
+    {id:uid('as'), date:dkey(addDays(t0,-2)), machine:'X30 4WD', scene:'厂区坡道', dur:'2:40', where:'手机相册/本周拍摄',
+     tags:'坡道,转向,载重', usable:'高', note:'画面稳，可做坡道问答主素材'},
+    {id:uid('as'), date:dkey(addDays(t0,-2)), machine:'ZL30', scene:'装车发货', dur:'1:20', where:'手机相册',
+     tags:'装柜,发货', usable:'中', note:'光线偏暗，需补拍'},
+    {id:uid('as'), date:dkey(addDays(t0,-5)), machine:'PS100', scene:'挖机破碎作业', dur:'3:05', where:'客户现场回传',
+     tags:'属具,工况', usable:'高', note:'客户提供，需确认可公开'}
+  ];
+  const tasks3d = [
+    {id:uid('d3'), level:'L1', title:'X30 整车剖切：液压与转向布局', model:'X30 4WD', tool:'SolidWorks 剖切 + 标注',
+     status:'todo', due:dkey(addDays(t0,4)), note:'出 2 张静帧，用于站内产品页与问答页配图'},
+    {id:uid('d3'), level:'L1', title:'快换属具爆炸图', model:'快换属具', tool:'SolidWorks 爆炸视图',
+     status:'todo', due:dkey(addDays(t0,6)), note:'一张图说清 3 种属具怎么换'},
+    {id:uid('d3'), level:'L2', title:'ZL30 折腰转向 8-15 秒动画', model:'ZL30', tool:'SolidWorks Motion / Composer',
+     status:'todo', due:dkey(addDays(t0,21)), note:'第 5-8 周产出，配旁白'},
+    {id:uid('d3'), level:'L2', title:'属具快换过程动画', model:'快换属具', tool:'Composer', status:'todo',
+     due:dkey(addDays(t0,25)), note:'与 L1 爆炸图配套'},
+    {id:uid('d3'), level:'L3', title:'整机交互演示（浏览器可转）', model:'ZL30', tool:'STEP → Blender → glTF → Three.js',
+     status:'todo', due:dkey(addDays(t0,60)), note:'第 9 周起，一个总成即可；页面下方必须有文字与参数表'}
+  ];
+  const pages = [
+    {id:uid('pg'), name:'产品页嵌主视频（6 个主力机型）', path:'/products/…', type:'产品页', status:'todo', note:'30-60 秒 H.264 1080p，单条 ≤5MB 或 YouTube 未列出嵌入'},
+    {id:uid('pg'), name:'英文问答页 /insights/ 第一篇', path:'/insights/2wd-vs-4wd-rough-terrain-forklift/', type:'问答页', status:'todo', note:'一问一页，做搜索长尾'},
+    {id:uid('pg'), name:'3D 演示页', path:'/3d-demo/ 或 /technology/', type:'3D 页', status:'todo', note:'Three.js 页面下必须有文字说明与参数表'},
+    {id:uid('pg'), name:'工厂与发货视频 /factory/', path:'/factory/', type:'信任页', status:'todo', note:'车间、装配、装柜各 20 秒'},
+    {id:uid('pg'), name:'询盘页埋点 /request-a-quote/', path:'/request-a-quote/', type:'转化页', status:'todo', note:'来源隐藏字段 + WhatsApp 按钮 + 数字校验'},
+    {id:uid('pg'), name:'Rank Math 提交新页面到 sitemap', path:'/sitemap_index.xml', type:'SEO', status:'todo', note:'新页发布后当天提交'},
+    {id:uid('pg'), name:'产品参数表（可下载 PDF）', path:'/downloads/', type:'资料页', status:'todo', note:'与视频同一批机型'}
+  ];
+  const ledger = [
+    {id:uid('lg'), date:dkey(addDays(t0,-3)), title:'印尼客户提机装柜（示例）', plat:'fb', link:'', views:0, engage:0, visits:0, inquiry:0, note:'示例行，发布后填真实数据'}
+  ];
+  return {
+    version:7,
+    settings:{
+      targets:{weekMaster:3, pages12w:20, monthInquiry:5},
+      fb:{pageId:'', token:''},
+      brand:{site:'https://www.fudyn.com', whatsapp:'+86 137 9360 0869', email:'info@fudyn.com'}
+    },
+    items, qa, assets, tasks3d, pages, ledger,
+    ui:{week:0, calFilter:'all', qaFilter:'all', view:'today'}
+  };
+}
+
+let DB = null;
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const d = JSON.parse(raw); if(d && d.version === 7){ DB = d; return; } }
+  }catch(e){}
+  DB = seedDB(); save();
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(DB)); flashSaved(); }
+  catch(e){ toast('保存失败：浏览器存储不可用', 'err'); }
+}
+let _saveTimer = null;
+function flashSaved(){
+  const el = $('#foot-status');
+  if(!el) return;
+  el.textContent = '本地存储 · 已保存 ' + new Date().toTimeString().slice(0,5);
+}
+
+/* ============ 导航 ============ */
+const VIEWS = [
+  {k:'today',   n:'今日',        ico:'▦'},
+  {k:'case',    n:'X35 案例',    ico:'★'},
+  {k:'calendar',n:'排期日历',    ico:'📅'},
+  {k:'qa',      n:'问答库',      ico:'❓'},
+  {k:'assets',  n:'素材池',      ico:'🎞'},
+  {k:'script',  n:'脚本工坊',    ico:'✎'},
+  {k:'d3',      n:'3D 任务',     ico:'◫'},
+  {k:'pages',   n:'站内页',      ico:'🌐'},
+  {k:'dist',    n:'分发',        ico:'🚀'},
+  {k:'ledger',  n:'台账复盘',    ico:'▤'},
+  {k:'settings',n:'设置',        ico:'⚙'}
+];
+function counts(k){
+  if(k === 'calendar'){ return DB.items.filter(i => i.date === today()).length || ''; }
+  if(k === 'qa'){ return DB.qa.filter(q => q.pageStatus === 'todo').length || ''; }
+  if(k === 'd3'){ return DB.tasks3d.filter(t => t.status !== 'done').length || ''; }
+  if(k === 'dist'){ return DB.items.filter(i => i.status === 'edited' || i.status === 'sched').length || ''; }
+  return '';
+}
+function renderNav(){
+  $('#nav').innerHTML = VIEWS.map(v => {
+    const c = counts(v.k);
+    return `<div class="nav-item ${DB.ui.view===v.k?'active':''}" data-view="${v.k}">
+      <span class="ico">${v.ico}</span><span>${v.n}</span>${c?`<span class="cnt">${c}</span>`:''}</div>`;
+  }).join('');
+  $$('#nav .nav-item').forEach(el => el.onclick = () => { DB.ui.view = el.dataset.view; save(); render(); closeSidebar(); });
+}
+
+/* ============ 渲染入口 ============ */
+function render(){
+  renderNav();
+  const v = DB.ui.view;
+  $('#page-title').textContent = (VIEWS.find(x => x.k === v) || {}).n || '今日';
+  const map = { today:viewToday, case:viewCase, calendar:viewCalendar, qa:viewQA, assets:viewAssets,
+    script:viewScript, d3:view3D, pages:viewPages, dist:viewDist, ledger:viewLedger, settings:viewSettings };
+  (map[v] || viewToday)();
+  $('#main').scrollTop = 0;
+}
+function head(title, sub, actions){
+  return `<div class="page-head"><div><h2>${esc(title)}</h2><div class="sub">${sub}</div></div>
+    <div class="row">${actions || ''}</div></div>`;
+}
+function statCard(label, value, hint, color){
+  return `<div class="stat"><div class="bar" style="background:${color || 'var(--primary)'}"></div>
+    <div class="label">${esc(label)}</div><div class="value">${esc(String(value))}</div>
+    <div class="hint">${esc(hint || '')}</div></div>`;
+}
+function platTags(plats){
+  return (plats || []).map(p => `<span class="tag" style="border-color:${PLATFORMS[p]?PLATFORMS[p].color:'var(--border)'};color:${PLATFORMS[p]?PLATFORMS[p].color:'inherit'}">${PLATFORMS[p]?PLATFORMS[p].name:p}</span>`).join('');
+}
+function statusBadge(s){
+  const st = STATUS[s] || STATUS.idea;
+  return `<span class="badge ${st.cls}">${st.label}</span>`;
+}
+
+/* ============ 今日 ============ */
+function viewToday(){
+  const t = today();
+  const weekStart = mondayOf(DB.ui.week);
+  const weekEnd = dkey(addDays(weekStart, 6));
+  const inWeek = DB.items.filter(i => i.date >= dkey(weekStart) && i.date <= weekEnd);
+  const masters = inWeek.filter(i => i.form !== 'site' || true).length;
+  const todo = inWeek.filter(i => i.date <= t && i.status !== 'posted');
+  const dueToday = DB.items.filter(i => i.date === t);
+  const qaTodo = DB.qa.filter(q => q.pageStatus === 'todo').length;
+  const d3open = DB.tasks3d.filter(x => x.status !== 'done').length;
+  const posted = DB.ledger.reduce((a,b) => a + (b.inquiry||0), 0);
+  const tg = DB.settings.targets;
+
+  $('#main').innerHTML = head('今日 · 公司获客线',
+    '客户问过的问题就是选题，手机拍过的机器就是画面，3D 动画解释看不见的原理。短视频负责被看见，独立站负责被相信，询盘页负责被成交。',
+    `<button class="btn primary" id="quick-new">＋ 新建内容</button>
+     <button class="btn" id="quick-go-cal">打开本周排期</button>`) +
+    `<div class="grid cols-4 mb16">
+      ${statCard('本周内容', inWeek.length + ' 条', '母片目标每周 ' + tg.weekMaster + ' 条', 'var(--primary)')}
+      ${statCard('今待办', dueToday.filter(i => i.status !== 'posted').length, '今天排期 ' + dueToday.length + ' 条', 'var(--warn)')}
+      ${statCard('12 周问答页', DB.qa.filter(q => q.pageStatus === 'published').length + ' / ' + tg.pages12w, '待生成 ' + qaTodo + ' 条', 'var(--info)')}
+      ${statCard('本月询盘', posted + ' / ' + tg.monthInquiry, '从台账累计，手工填', 'var(--success)')}
+    </div>
+    <div class="hl">骨架数据说明：带 ⚠ 的口径都是「待核验」状态，发布前需你按真实参数与报价确认；页面顶部数字按台账与排期实时计算。</div>
+    <div class="grid cols-2 mb16">
+      <div class="card card-pad">
+        <div class="card-title">今天要做的事 <span class="tiny">按状态自动排队</span></div>
+        ${dueToday.length ? dueToday.map(i => `
+          <div class="list-row">
+            <div style="flex:1;min-width:0">
+              <div class="h">${esc(i.time)} · ${esc(i.title)}</div>
+              <div class="sub">${FORM[i.form]||i.form} · ${platTags(i.plat)}</div>
+            </div>
+            <div class="row" style="flex:0 0 auto">
+              ${statusBadge(i.status)}
+              <button class="btn sm" data-open-item="${i.id}">打开</button>
+            </div>
+          </div>`).join('') : '<div class="empty"><div class="big">📭</div>今天没有排期，点右上「＋ 新建内容」</div>'}
+      </div>
+      <div class="card card-pad">
+        <div class="card-title">本周缺口</div>
+        ${weekGaps(inWeek, tg)}
+        <div class="divider"></div>
+        <div class="card-title">两条输入引擎</div>
+        <div class="small muted">问答库 ${DB.qa.length} 条（待变页面 ${qaTodo}）｜ 素材池 ${DB.assets.length} 段（可用 ${DB.assets.filter(a=>a.usable==='高').length}）</div>
+        <div class="row mt10">
+          <button class="btn sm" data-go="qa">去补问答</button>
+          <button class="btn sm" data-go="assets">去登记素材</button>
+        </div>
+        <div class="divider"></div>
+        <div class="card-title">先照着跑一条</div>
+        <div class="small muted">X35 越野叉车：客户问题 → 5 个镜头 → 32 秒脚本 → 英文问答页 → 分发 → 台账，全链写好了，可一键落进你的数据。</div>
+        <div class="row mt10"><button class="btn sm primary" data-go="case">打开 X35 案例</button></div>
+      </div>
+    </div>
+    <div class="card card-pad">
+      <div class="card-title">本周内容带 <span class="tiny">周一 → 周日</span></div>
+      <div class="small muted mb12">${dkey(weekStart)} — ${weekEnd}</div>
+      ${inWeek.length ? inWeek.slice().sort((a,b)=> (a.date+a.time).localeCompare(b.date+b.time)).map(i => `
+        <div class="list-row">
+          <div style="flex:1;min-width:0">
+            <div class="h">${esc(i.date.slice(5))} ${esc(i.time)} · ${esc(i.title)}</div>
+            <div class="sub">${FORM[i.form]||''} ${platTags(i.plat)}</div>
+          </div>
+          ${statusBadge(i.status)}
+        </div>`).join('') : '<div class="empty">本周还没有内容</div>'}
+    </div>`;
+
+  $('#quick-new').onclick = () => openItem(null, today());
+  $('#quick-go-cal').onclick = () => { DB.ui.view = 'calendar'; save(); render(); };
+  $$('[data-open-item]').forEach(b => b.onclick = () => openItem(b.dataset.openItem));
+  $$('[data-go]').forEach(b => b.onclick = () => { DB.ui.view = b.dataset.go; save(); render(); });
+}
+function mondayOf(offset){
+  const d = new Date();
+  const wd = (d.getDay() + 6) % 7;
+  d.setDate(d.getDate() - wd + (offset || 0) * 7);
+  return d;
+}
+function weekGaps(inWeek, tg){
+  const forms = {};
+  inWeek.forEach(i => forms[i.form] = (forms[i.form]||0)+1);
+  const rows = [];
+  if(inWeek.length < tg.weekMaster) rows.push(`母片只有 ${inWeek.length} 条，差 ${tg.weekMaster - inWeek.length} 条`);
+  if(!forms.qa) rows.push('缺「客户问答型」——占比应为 60%');
+  if(!forms.compare) rows.push('缺「参数对比型」——占比应为 25%');
+  if(!forms.site) rows.push('缺「交机现场型」——占比应为 15%');
+  if(!inWeek.some(i => i.plat.includes('site'))) rows.push('本周没有独立站承接内容');
+  if(!rows.length) return '<div class="small" style="color:var(--success)">本周结构齐了：问答 / 对比 / 现场 都有，且有站内承接。</div>';
+  return rows.map(r => `<div class="list-row"><div class="h" style="font-weight:500;display:flex;gap:8px;align-items:flex-start">
+    <span style="color:var(--warn)">⚠</span><span>${esc(r)}</span></div></div>`).join('');
+}
+
+/* ============ 排期日历 ============ */
+function viewCalendar(){
+  const start = mondayOf(DB.ui.week);
+  const days = Array.from({length:7}, (_,i) => addDays(start, i));
+  const f = DB.ui.calFilter;
+  const pass = i => f === 'all' || (i.plat || []).includes(f);
+  $('#main').innerHTML = head('排期日历',
+    '一周一张表：哪天拍、哪天剪、哪天发。点格子直接建内容，点卡片改状态。',
+    `<button class="btn" id="prev-wk">← 上一周</button>
+     <button class="btn" id="this-wk">本周</button>
+     <button class="btn" id="next-wk">下一周 →</button>
+     <button class="btn primary" id="new-item">＋ 新建</button>`) +
+    `<div class="pill-row">
+      <span class="tab ${f==='all'?'active':''}" data-filter="all">全部</span>
+      ${Object.keys(PLATFORMS).map(p => `<span class="tab ${f===p?'active':''}" data-filter="${p}">${PLATFORMS[p].name} ${DB.items.filter(i=>(i.plat||[]).includes(p)).length}</span>`).join('')}
+    </div>
+    <div class="cal-week">
+      ${days.map(d => {
+        const k = dkey(d);
+        const list = DB.items.filter(i => i.date === k && pass(i)).sort((a,b)=>a.time.localeCompare(b.time));
+        const isToday = k === today();
+        return `<div class="cal-col">
+          <div class="cal-head ${isToday?'today':''}"><span>${WEEK_CN[d.getDay()]}</span><span class="d">${d.getMonth()+1}/${d.getDate()}</span></div>
+          <div class="cal-body">
+            ${list.map(i => `<div class="cal-item" data-open-item="${i.id}" style="border-left-color:${PLATFORMS[(i.plat||[])[0]]?PLATFORMS[(i.plat||[])[0]].color:'var(--primary)'}">
+              <span class="t">${esc(i.time)} ${esc(i.title)}</span>
+              <span class="p">${esc(FORM[i.form]||'')} · ${(i.plat||[]).map(p=>PLATFORMS[p]?PLATFORMS[p].name:p).join('/')} · ${statusBadge(i.status)}</span>
+            </div>`).join('')}
+            <button class="cal-add" data-new-date="${k}">＋</button>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+
+  $('#prev-wk').onclick = () => { DB.ui.week--; save(); render(); };
+  $('#next-wk').onclick = () => { DB.ui.week++; save(); render(); };
+  $('#this-wk').onclick = () => { DB.ui.week = 0; save(); render(); };
+  $('#new-item').onclick = () => openItem(null, dkey(addDays(mondayOf(DB.ui.week), 0)));
+  $$('[data-filter]').forEach(t => t.onclick = () => { DB.ui.calFilter = t.dataset.filter; save(); render(); });
+  $$('[data-new-date]').forEach(b => b.onclick = (e) => { e.stopPropagation(); openItem(null, b.dataset.newDate); });
+  $$('[data-open-item]').forEach(b => b.onclick = () => openItem(b.dataset.openItem));
+}
+
+/* ============ 问答库 ============ */
+function viewQA(){
+  const f = DB.ui.qaFilter;
+  const list = DB.qa.filter(q => f === 'all' || q.pageStatus === f);
+  $('#main').innerHTML = head('客户问答库',
+    '每一条都是客户真实问过的。一个问题 = 一条视频 + 一个英文问答页 + 一个 WhatsApp 回复口径。',
+    `<button class="btn primary" id="new-qa">＋ 录入问题</button>`) +
+    `<div class="pill-row">
+      <span class="tab ${f==='all'?'active':''}" data-qf="all">全部 ${DB.qa.length}</span>
+      <span class="tab ${f==='todo'?'active':''}" data-qf="todo">待生成页面 ${DB.qa.filter(q=>q.pageStatus==='todo').length}</span>
+      <span class="tab ${f==='draft'?'active':''}" data-qf="draft">已成稿 ${DB.qa.filter(q=>q.pageStatus==='draft').length}</span>
+      <span class="tab ${f==='published'?'active':''}" data-qf="published">已上线 ${DB.qa.filter(q=>q.pageStatus==='published').length}</span>
+    </div>` +
+    `<div class="card card-pad">
+      ${list.length ? list.map(q => `
+        <div class="list-row">
+          <div style="flex:1;min-width:0">
+            <div class="h">${esc(q.zh)}</div>
+            <div class="sub">${esc(q.en)}</div>
+            <div class="sub" style="margin-top:4px">
+              <span class="tag">${esc(q.model||'-')}</span><span class="tag">${esc(q.scope||'-')}</span>
+              <span class="tag">${esc(q.source||'-')}</span>
+              ${q.verified ? '<span class="badge b-ok">已核验</span>' : '<span class="badge b-warn">口径待核验</span>'}
+              <span class="tag">/insights/${esc(q.slug)}/</span>
+            </div>
+            <div class="small muted mt10">答复口径：${esc(q.answerZh||'（待补）')}</div>
+          </div>
+          <div class="row" style="flex:0 0 auto;flex-direction:column;align-items:flex-end">
+            <button class="btn sm primary" data-mk-item="${q.id}">→ 排一条视频</button>
+            <button class="btn sm" data-edit-qa="${q.id}">编辑</button>
+          </div>
+        </div>`).join('') : '<div class="empty"><div class="big">❓</div>没有符合筛选的问题</div>'}
+    </div>`;
+
+  $('#new-qa').onclick = () => openQA(null);
+  $$('[data-qf]').forEach(t => t.onclick = () => { DB.ui.qaFilter = t.dataset.qf; save(); render(); });
+  $$('[data-edit-qa]').forEach(b => b.onclick = () => openQA(b.dataset.editQa));
+  $$('[data-mk-item]').forEach(b => b.onclick = () => {
+    const q = DB.qa.find(x => x.id === b.dataset.mkItem);
+    openItem(null, today(), { title: q.zh, form:'qa', model:q.model, qaId:q.id });
+  });
+}
+
+/* ============ 素材池 ============ */
+function viewAssets(){
+  const list = DB.assets.slice().sort((a,b)=> b.date.localeCompare(a.date));
+  $('#main').innerHTML = head('素材池 · 手机实拍台账',
+    '凡是厂里拍过的机器，先登记进来。拍了什么、在哪、能不能用，一眼看到；剪辑时按标签取料。',
+    `<button class="btn primary" id="new-asset">＋ 登记素材</button>`) +
+    `<div class="grid cols-3 mb16">
+      ${statCard('素材总数', DB.assets.length, '段', 'var(--primary)')}
+      ${statCard('可直用', DB.assets.filter(a=>a.usable==='高').length, '高可用', 'var(--success)')}
+      ${statCard('待补拍', DB.assets.filter(a=>a.usable!=='高').length, '需补光/补角度', 'var(--warn)')}
+    </div>
+    <div class="card card-pad">
+      ${list.length ? list.map(a => `
+        <div class="list-row">
+          <div style="flex:1;min-width:0">
+            <div class="h">${esc(a.machine)} · ${esc(a.scene)} <span class="tiny">${esc(a.date)} · ${esc(a.dur)}</span></div>
+            <div class="sub">${(a.tags||'').split(',').filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+            <div class="small muted mt10">${esc(a.note||'')} ${a.where?('｜位置：'+esc(a.where)):''}</div>
+          </div>
+          <div class="row" style="flex:0 0 auto">
+            <span class="badge ${a.usable==='高'?'b-ok':'b-warn'}">${esc(a.usable)}可用</span>
+            <button class="btn sm" data-edit-asset="${a.id}">编辑</button>
+          </div>
+        </div>`).join('') : '<div class="empty"><div class="big">🎞</div>还没登记素材</div>'}
+    </div>`;
+  $('#new-asset').onclick = () => openAsset(null);
+  $$('[data-edit-asset]').forEach(b => b.onclick = () => openAsset(b.dataset.editAsset));
+}
+
+/* ============ 脚本工坊 ============ */
+function viewScript(){
+  const sorted = DB.items.slice().sort((a,b)=> (b.date+b.time).localeCompare(a.date+a.time));
+  if(!DB.ui.scriptId || !DB.items.find(i => i.id === DB.ui.scriptId)) DB.ui.scriptId = sorted[0] ? sorted[0].id : null;
+  const cur = DB.items.find(i => i.id === DB.ui.scriptId);
+  $('#main').innerHTML = head('脚本工坊',
+    '选一条内容，按客户问答型的五段结构出脚本：0-3s 客户原话 → 3-7s 结论 → 7-25s 三镜头 → 25-29s 口径 → 29-32s CTA。',
+    `<button class="btn primary" id="gen-script">生成脚本与文案</button>`) +
+    `<div class="grid cols-2">
+      <div class="card card-pad">
+        <div class="card-title">选择内容</div>
+        <div class="field"><label>内容卡</label>
+          <select id="script-pick">
+            ${sorted.map(i => `<option value="${i.id}" ${i.id===DB.ui.scriptId?'selected':''}>${esc(i.date.slice(5))} ${esc(i.time)} · ${esc(i.title)}</option>`).join('')}
+          </select>
+        </div>
+        ${cur ? `<div class="small muted">形态：${FORM[cur.form]||''} ｜ 机型：${esc(cur.model||'-')}
+          ｜ 平台：${(cur.plat||[]).map(p=>PLATFORMS[p]?PLATFORMS[p].name:p).join('、')}</div>
+          <div class="row mt14">
+            <button class="btn sm" data-open-item="${cur.id}">打开内容卡</button>
+            <button class="btn sm" data-advance="${cur.id}">推进状态</button>
+          </div>` : '<div class="empty">先建一条内容</div>'}
+        <div class="divider"></div>
+        <div class="card-title">拍摄清单（手机即可）</div>
+        <div class="small muted" style="line-height:1.9">
+          1）竖拍 9:16，机位离地 1.2 米左右<br>
+          2）先拍「客户原话」出镜或截图，3 秒<br>
+          3）整车侧面全景 8 秒（带到地面与坡度）<br>
+          4）操作特写 5 秒（转向/举升/快换）<br>
+          5）细节 5 秒（铭牌、液压、轮胎花纹）<br>
+          6）收尾镜头 3 秒（机器离开或 CTA 板）
+        </div>
+      </div>
+      <div class="card card-pad">
+        <div class="card-title">输出 <span class="tiny">直接复制去剪映/发布</span></div>
+        <pre class="copy" id="script-out">点右上「生成脚本与文案」</pre>
+        <div class="row mt10">
+          <button class="btn sm" id="copy-script">复制脚本</button>
+          <button class="btn sm" id="copy-zh">复制中文文案</button>
+          <button class="btn sm" id="copy-en">复制英文文案</button>
+        </div>
+      </div>
+    </div>`;
+
+  $('#script-pick').onchange = e => { DB.ui.scriptId = e.target.value; save(); render(); };
+  $('#gen-script').onclick = () => {
+    const i = DB.items.find(x => x.id === DB.ui.scriptId);
+    if(!i) return;
+    const q = resolveQA(i);
+    const out = buildScript(i, q);
+    i.copies = { zh: out.zh, en: out.en };
+    save();
+    $('#script-out').textContent = out.full;
+    toast('脚本已生成', '已同时写入这条内容卡的文案');
+  };
+  const item = () => DB.items.find(x => x.id === DB.ui.scriptId);
+  $('#copy-script').onclick = () => copyText($('#script-out').textContent, '脚本');
+  $('#copy-zh').onclick = () => copyText((item() && item().copies.zh) || '', '中文文案');
+  $('#copy-en').onclick = () => copyText((item() && item().copies.en) || '', '英文文案');
+  $$('[data-open-item]').forEach(b => b.onclick = () => openItem(b.dataset.openItem));
+  $$('[data-advance]').forEach(b => b.onclick = () => advance(b.dataset.advance));
+  if(cur && cur.copies && (cur.copies.zh || cur.copies.en)){
+    const q = resolveQA(cur);
+    $('#script-out').textContent = buildScript(cur, q).full;
+  }
+}
+function resolveQA(i){
+  if(i && i.qaId){
+    const q = DB.qa.find(x => x.id === i.qaId);
+    if(q) return q;
+  }
+  if(i && i.model){
+    const cand = DB.qa.filter(x => x.model && x.model === i.model);
+    if(cand.length === 1) return cand[0];
+  }
+  return null;
+}
+function buildScript(i, q){
+  const b = DB.settings.brand;
+  const qzh = q ? q.zh : '（客户原话）';
+  const qen = q ? q.en : '(customer question)';
+  const aen = q ? (q.answerEn || '') : '';
+  const azh = q ? (q.answerZh || '') : '';
+  const slug = q ? q.slug : 'insights';
+  const model = i.model || (q && q.model) || '';
+  const wa = b.whatsapp;
+  const pageUrl = q ? (b.site + '/insights/' + slug + '/') : b.site;
+  const full = `${q ? '' : '⚠ 这条内容还没关联客户问答，先在问答库里录入客户原话，再回来生成——否则脚本只有空模板。\n\n'}【0–3s｜客户原话钩子】
+字幕上屏：${qen}
+中文对照：${qzh}
+画面：手机竖拍，客户提问截图或你出镜复述
+
+【3–7s｜先给结论】
+"Short answer: ${aen || '（先给一句话结论，口径待核验）'}"
+
+【7–25s｜三镜头（共 18 秒）】
+镜头1 侧面全景 8s：${model} 在真实工况（坡道/泥地/工地）
+镜头2 操作特写 5s：转向 · 举升 · 快换（任选其一，拍到动作完成）
+镜头3 细节 5s：铭牌 / 液压件 / 轮胎花纹 / 焊缝
+
+【25–29s｜口径】
+${azh || '（参数口径，发布前按真实参数确认）'}
+⚠ 数字必须与站内参数表一致，不许临场改口
+
+【29–32s｜CTA】
+"Full spec & photos: ${pageUrl}"
+"WhatsApp ${wa} — reply within 24h."
+
+—— 剪辑参数 ——
+画幅 9:16 ｜ 1080×1920 ｜ H.264 ｜ 单条 ≤5MB（站内嵌）或传 YouTube 未列出
+字幕：中文/英文各一版，字号 ≥ 48px，底部留 15% 安全区
+BGM：轻节奏，音量 -18dB 以下，人声为主
+
+—— 中文文案（抖音 / 小红书 / 视频号）——
+${qzh}
+
+${azh || '口径：按真实参数说明'}
+想看这台机器的完整参数和实拍？评论区留「${model || '型号'}」，或直接到 fudyn.com 查。
+#工程机械 #叉车 #装载机 #出口 #${model || 'FUDYN'}
+
+—— 英文文案（FB / IG / TikTok / YouTube）——
+${qen}
+
+${aen || 'Short answer first, details in the spec sheet.'}
+
+Full spec sheet & real site photos: ${pageUrl}
+WhatsApp ${wa} · Email ${b.email}
+Engineered in Weifang, China — Trusted Worldwide.
+#FUDYN #RoughTerrainForklift #MaterialHandling #ConstructionEquipment #${(model||'Forklift').replace(/\s+/g,'')}`;
+  return { full, zh: `${qzh}\n\n${azh || ''}\n\n#工程机械 #叉车 #出口 #${model}`, en: `${qen}\n\n${aen || ''}\n\n${pageUrl}\nWhatsApp ${wa}\n#FUDYN #MaterialHandling` };
+}
+function copyText(txt, label){
+  if(!txt){ toast('没有内容可复制', '', 'err'); return; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast(label + '已复制', '', 'ok')).catch(()=>fallbackCopy(txt, label));
+  } else fallbackCopy(txt, label);
+}
+function fallbackCopy(txt, label){
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast(label + '已复制', '', 'ok'); }catch(e){ toast('复制失败，请手动选择', '', 'err'); }
+  ta.remove();
+}
+
+/* ============ 3D 任务 ============ */
+function view3D(){
+  const cols = [
+    {k:'L1', t:'L1 静帧级', d:'剖切 / 爆炸 / 部件标注，本周就能出'},
+    {k:'L2', t:'L2 动画级', d:'8–15 秒运动说明，第 5–8 周'},
+    {k:'L3', t:'L3 交互级', d:'浏览器可转，第 9 周起做一个总成'}
+  ];
+  $('#main').innerHTML = head('3D 任务',
+    '三级台阶：L1 先把「看不见的结构」讲清楚，L2 讲动作，L3 才做交互。不跳级。',
+    `<button class="btn primary" id="new-3d">＋ 新建任务</button>`) +
+    `<div class="grid cols-3 mb16">
+      ${statCard('进行中', DB.tasks3d.filter(t=>t.status==='doing').length, '总 ' + DB.tasks3d.length + ' 个', 'var(--primary)')}
+      ${statCard('待开始', DB.tasks3d.filter(t=>t.status==='todo').length, '按周排', 'var(--warn)')}
+      ${statCard('已完成', DB.tasks3d.filter(t=>t.status==='done').length, '', 'var(--success)')}
+    </div>
+    <div class="kanban">
+      ${cols.map(c => {
+        const list = DB.tasks3d.filter(t => t.level === c.k);
+        return `<div class="kcol"><h4>${c.t}<div class="tiny">${c.d}</div></h4>
+          ${list.map(t => `<div class="kcard" data-edit-3d="${t.id}">
+            <b>${esc(t.title)}</b>
+            <div class="tiny" style="margin-top:3px">${esc(t.model||'')} · ${esc(t.tool||'')}</div>
+            <div class="tiny" style="margin-top:3px">截止 ${esc(t.due||'-')} · ${t.status==='done'?'✅ 已完成':t.status==='doing'?'🔄 进行中':'⏳ 待开始'}</div>
+          </div>`).join('') || '<div class="tiny" style="padding:8px">暂无</div>'}
+          <button class="cal-add" data-new-3d="${c.k}">＋</button>
+        </div>`;
+      }).join('')}
+    </div>`;
+  $('#new-3d').onclick = () => open3D(null, 'L1');
+  $$('[data-new-3d]').forEach(b => b.onclick = () => open3D(null, b.dataset.new3d));
+  $$('[data-edit-3d]').forEach(b => b.onclick = () => open3D(b.dataset.edit3d));
+}
+
+/* ============ 站内页 ============ */
+function viewPages(){
+  $('#main').innerHTML = head('独立站承接',
+    '视频只负责被看见，站内页负责被相信。每条主力内容都要落到一个页面，页面上必须有文字与参数表（爬虫读不到 3D 和视频）。',
+    `<button class="btn primary" id="new-page">＋ 新增页面任务</button>`) +
+    `<div class="card card-pad">
+      ${DB.pages.map(p => `
+        <div class="list-row">
+          <div style="flex:1;min-width:0">
+            <div class="h">${esc(p.name)}</div>
+            <div class="sub"><span class="tag">${esc(p.type)}</span><span class="tag">${esc(p.path)}</span></div>
+            <div class="small muted mt10">${esc(p.note||'')}</div>
+          </div>
+          <div class="row" style="flex:0 0 auto">
+            <span class="badge ${p.status==='done'?'b-ok':p.status==='doing'?'b-sched':'b-idea'}">${p.status==='done'?'已上线':p.status==='doing'?'进行中':'待做'}</span>
+            <button class="btn sm" data-edit-page="${p.id}">编辑</button>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div class="card card-pad mt14">
+      <div class="card-title">站内页硬规则</div>
+      <div class="small muted" style="line-height:1.9">
+        · 视频：H.264 / 1080p / 单条 ≤5MB，或 YouTube「未列出」嵌入（别用自动播放）<br>
+        · 3D 页：Three.js 画布下方必须有 200 字以上说明 + 参数表，否则等于没页<br>
+        · 每个问答页只回答一个问题，标题就是客户原话的英文<br>
+        · 页脚固定：WhatsApp ${esc(DB.settings.brand.whatsapp)} · ${esc(DB.settings.brand.email)} · 询盘按钮<br>
+        · 新页发布后当天在 Rank Math 里重新生成 sitemap 并提交
+      </div>
+    </div>`;
+  $('#new-page').onclick = () => openPage(null);
+  $$('[data-edit-page]').forEach(b => b.onclick = () => openPage(b.dataset.editPage));
+}
+
+/* ============ 分发 ============ */
+function viewDist(){
+  const toSend = DB.items.filter(i => i.status === 'edited' || i.status === 'sched');
+  const byPlat = {};
+  toSend.forEach(i => (i.plat||[]).forEach(p => (byPlat[p] = byPlat[p] || []).push(i)));
+  const fb = DB.settings.fb;
+  const fbReady = !!(fb.pageId && fb.token);
+  $('#main').innerHTML = head('分发',
+    '能自动发的走接口（Facebook 已通），不能自动发的走「复制文案 → 手工发 → 回填链接」。国内三平台一律手工，别指望一键群发。',
+    `<button class="btn" id="test-fb">测试 FB 连接</button>
+     <button class="btn primary" id="push-next">🚀 发下一条到 FB</button>`) +
+    (fbReady ? '' : `<div class="hl">Facebook 凭证未填：到「设置」里填 Page ID 与 Page Access Token 后，这里才能真发。</div>`) +
+    `<div class="grid cols-2">
+      <div class="card card-pad">
+        <div class="card-title">待发队列 <span class="tiny">${toSend.length} 条</span></div>
+        ${toSend.length ? toSend.map(i => `
+          <div class="list-row">
+            <div style="flex:1;min-width:0">
+              <div class="h">${esc(i.title)}</div>
+              <div class="sub">${esc(i.date)} ${esc(i.time)} · ${platTags(i.plat)}</div>
+            </div>
+            <div class="row" style="flex:0 0 auto">
+              <button class="btn sm" data-copy-item="${i.id}">复制文案</button>
+              <button class="btn sm primary" data-mark-posted="${i.id}">标记已发</button>
+            </div>
+          </div>`).join('') : '<div class="empty"><div class="big">✅</div>队列空了</div>'}
+      </div>
+      <div class="card card-pad">
+        <div class="card-title">按平台看今天发什么</div>
+        ${Object.keys(PLATFORMS).map(p => {
+          const list = byPlat[p] || [];
+          return `<div class="list-row">
+            <div style="flex:1;min-width:0"><div class="h">${PLATFORMS[p].name}</div>
+              <div class="sub">${list.length ? list.map(i=>esc(i.title)).join('；') : '今天没有'}</div></div>
+            <span class="badge ${p==='fb'?(fbReady?'b-ok':'b-warn'):'b-idea'}">${p==='fb'?(fbReady?'可直发':'未配置'):'手工'}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  $('#test-fb').onclick = testFb;
+  $('#push-next').onclick = pushNextFb;
+  $$('[data-copy-item]').forEach(b => b.onclick = () => {
+    const i = DB.items.find(x => x.id === b.dataset.copyItem);
+    const txt = (i.copies && (i.copies.en || i.copies.zh)) || buildScript(i, resolveQA(i)).en;
+    copyText(txt, '文案');
+  });
+  $$('[data-mark-posted]').forEach(b => b.onclick = () => openPostResult(b.dataset.markPosted));
+}
+async function testFb(){
+  const fb = DB.settings.fb;
+  if(!fb.token){ toast('请先填 Page Access Token', '', 'err'); return; }
+  try{
+    const url = 'https://graph.facebook.com/me?fields=id,name&access_token=' + encodeURIComponent(fb.token);
+    const res = await fetch(url);
+    const j = await res.json().catch(()=>null);
+    if(res.ok && j && j.id) toast('连接正常：' + (j.name||'') + '（' + j.id + '）', '', 'ok');
+    else toast('失败：' + ((j && j.error && j.error.message) || ('HTTP ' + res.status)), '', 'err');
+  }catch(e){ toast('请求失败：' + (e.message||''), '浏览器直连 Graph API 需要网络可达 facebook.com', 'err'); }
+}
+async function pushNextFb(){
+  const fb = DB.settings.fb;
+  if(!fb.pageId || !fb.token){ toast('请先到「设置」填 FB 凭证', '', 'err'); return; }
+  const next = DB.items.filter(i => (i.status === 'edited' || i.status === 'sched') && (i.plat||[]).includes('fb'))[0];
+  if(!next){ toast('队列里没有待发的 FB 内容', '', 'err'); return; }
+  const text = (next.copies && next.copies.en) || buildScript(next, resolveQA(next)).en;
+  toast('正在发布…');
+  try{
+    const qs = new URLSearchParams({ access_token: fb.token, message: text });
+    const res = await fetch('https://graph.facebook.com/' + encodeURIComponent(fb.pageId) + '/feed?' + qs.toString(), { method:'POST' });
+    const j = await res.json().catch(()=>null);
+    if(res.ok && j && j.id){
+      next.status = 'posted'; next.link = 'https://www.facebook.com/' + j.id;
+      DB.ledger.unshift({ id: uid('lg'), date: today(), title: next.title, plat:'fb', link: next.link, views:0, engage:0, visits:0, inquiry:0, note:'接口直发' });
+      save(); render();
+      toast('已发布：' + j.id, '', 'ok');
+    } else {
+      toast('发布失败：' + ((j && j.error && j.error.message) || ('HTTP ' + res.status)), '', 'err');
+    }
+  }catch(e){ toast('发布失败：' + (e.message||''), '检查网络与主页权限', 'err'); }
+}
+
+/* ============ 台账复盘 ============ */
+function viewLedger(){
+  const sum = k => DB.ledger.reduce((a,b)=>a+(+b[k]||0),0);
+  $('#main').innerHTML = head('台账复盘',
+    '发了什么、在哪发、有没有人来看、有没有人问价。每周日花 10 分钟填一行，比任何分析都准。',
+    `<button class="btn" id="exp-csv">导出 CSV</button>
+     <button class="btn primary" id="new-ledger">＋ 记一行</button>`) +
+    `<div class="grid cols-4 mb16">
+      ${statCard('发布条数', DB.ledger.length, '', 'var(--primary)')}
+      ${statCard('累计曝光', sum('views'), '手工填平台后台数', 'var(--info)')}
+      ${statCard('站内访问', sum('visits'), 'GA/后台看', 'var(--warn)')}
+      ${statCard('询盘', sum('inquiry'), '目标每月 ' + DB.settings.targets.monthInquiry, 'var(--success)')}
+    </div>
+    <div class="card card-pad" style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+        <thead><tr style="text-align:left;color:var(--text-2)">
+          <th style="padding:8px 6px">日期</th><th>内容</th><th>平台</th><th>曝光</th><th>互动</th><th>站内访问</th><th>询盘</th><th>结论</th><th></th>
+        </tr></thead>
+        <tbody>
+          ${DB.ledger.length ? DB.ledger.map(r => `<tr style="border-top:1px solid var(--border)">
+            <td style="padding:8px 6px;white-space:nowrap">${esc(r.date)}</td>
+            <td style="padding:8px 6px">${esc(r.title)}${r.link?`<div class="tiny"><a href="${esc(r.link)}" target="_blank" rel="noopener">链接</a></div>`:''}</td>
+            <td style="padding:8px 6px">${PLATFORMS[r.plat]?PLATFORMS[r.plat].name:esc(r.plat)}</td>
+            <td style="padding:8px 6px">${esc(String(r.views||0))}</td>
+            <td style="padding:8px 6px">${esc(String(r.engage||0))}</td>
+            <td style="padding:8px 6px">${esc(String(r.visits||0))}</td>
+            <td style="padding:8px 6px"><b>${esc(String(r.inquiry||0))}</b></td>
+            <td style="padding:8px 6px">${esc(r.note||'')}</td>
+            <td style="padding:8px 6px"><button class="btn sm" data-edit-lg="${r.id}">改</button></td>
+          </tr>`).join('') : `<tr><td colspan="9"><div class="empty">还没有记录</div></td></tr>`}
+        </tbody>
+      </table>
+    </div>`;
+  $('#exp-csv').onclick = exportCsv;
+  $('#new-ledger').onclick = () => openLedger(null);
+  $$('[data-edit-lg]').forEach(b => b.onclick = () => openLedger(b.dataset.editLg));
+}
+function exportCsv(){
+  const rows = [['日期','内容','平台','曝光','互动','站内访问','询盘','结论','链接']]
+    .concat(DB.ledger.map(r => [r.date, r.title, (PLATFORMS[r.plat]||{}).name||r.plat, r.views||0, r.engage||0, r.visits||0, r.inquiry||0, r.note||'', r.link||'']));
+  const csv = '\ufeff' + rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(',')).join('\r\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '社媒台账_' + today() + '.csv';
+  a.click();
+  toast('CSV 已导出');
+}
+
+/* ============ 设置 ============ */
+function viewSettings(){
+  const s = DB.settings;
+  $('#main').innerHTML = head('设置', '凭证只存在这台设备的浏览器里，不会随导出文件带出去。',
+    `<button class="btn" id="exp-json">导出全部数据</button>
+     <button class="btn primary" id="save-settings">保存设置</button>`) +
+    `<div class="grid cols-2">
+      <div class="card card-pad">
+        <div class="card-title">Facebook 主页</div>
+        <div class="field"><label>Page ID</label><input id="fb-page" value="${esc(s.fb.pageId)}" placeholder="主页 ID"></div>
+        <div class="field"><label>Page Access Token</label><input id="fb-token" type="password" value="${esc(s.fb.token)}" placeholder="EAAG..."></div>
+        <div class="small muted">令牌等同密码。拿令牌：Graph API Explorer 选主页 → 申请 pages_manage_posts / pages_read_engagement → 换长期令牌（约 10 分钟）。</div>
+      </div>
+      <div class="card card-pad">
+        <div class="card-title">品牌与目标</div>
+        <div class="field"><label>独立站</label><input id="brand-site" value="${esc(s.brand.site)}"></div>
+        <div class="field"><label>WhatsApp</label><input id="brand-wa" value="${esc(s.brand.whatsapp)}"></div>
+        <div class="field"><label>邮箱</label><input id="brand-mail" value="${esc(s.brand.email)}"></div>
+        <div class="row">
+          <div class="field" style="flex:1"><label>每周母片</label><input id="tg-week" type="number" value="${s.targets.weekMaster}"></div>
+          <div class="field" style="flex:1"><label>12 周问答页</label><input id="tg-pages" type="number" value="${s.targets.pages12w}"></div>
+          <div class="field" style="flex:1"><label>每月询盘</label><input id="tg-inq" type="number" value="${s.targets.monthInquiry}"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card card-pad mt14">
+      <div class="card-title">迁移与备份</div>
+      <div class="small muted mb12">这份工作台的数据存在浏览器 localStorage。手机和电脑各存各的，用下面的导出/导入搬。</div>
+      <div class="row">
+        <button class="btn" id="imp-btn">导入 JSON（覆盖当前数据）</button>
+        <button class="btn danger" id="reset-btn">恢复骨架数据</button>
+      </div>
+      <div class="field mt14"><label>粘贴 JSON</label><textarea id="imp-json" rows="5" placeholder='{"version":7,...}'></textarea></div>
+      <div class="small muted">也兼容旧工作台的 FB 队列：把旧数据里的帖子数组（含 text / status / link）粘进来，会转成内容卡。</div>
+      <div class="row mt10"><button class="btn sm" id="imp-fb">导入旧 FB 队列</button></div>
+    </div>`;
+  $('#save-settings').onclick = () => {
+    s.fb.pageId = $('#fb-page').value.trim();
+    s.fb.token = $('#fb-token').value.trim();
+    s.brand.site = $('#brand-site').value.trim();
+    s.brand.whatsapp = $('#brand-wa').value.trim();
+    s.brand.email = $('#brand-mail').value.trim();
+    s.targets.weekMaster = +$('#tg-week').value || 3;
+    s.targets.pages12w = +$('#tg-pages').value || 20;
+    s.targets.monthInquiry = +$('#tg-inq').value || 5;
+    save(); toast('设置已保存', '', 'ok');
+  };
+  $('#exp-json').onclick = () => {
+    const data = JSON.stringify(DB, null, 2);
+    const blob = new Blob([data], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '社媒驾驶舱备份_' + today() + '.json';
+    a.click();
+    toast('已导出');
+  };
+  $('#imp-btn').onclick = () => {
+    try{
+      const d = JSON.parse($('#imp-json').value);
+      if(!d || !d.version) throw new Error('不是本工作台的备份文件');
+      if(!confirm('导入会覆盖当前所有数据，确定？')) return;
+      DB = d; DB.ui = DB.ui || {week:0, calFilter:'all', qaFilter:'all', view:'today'};
+      save(); render(); toast('导入成功', '', 'ok');
+    }catch(e){ toast('导入失败：' + e.message, '', 'err'); }
+  };
+  $('#reset-btn').onclick = () => {
+    if(!confirm('会清空当前数据并恢复骨架，确定？')) return;
+    DB = seedDB(); save(); render(); toast('已恢复骨架');
+  };
+  $('#imp-fb').onclick = () => {
+    let arr;
+    try{ arr = JSON.parse($('#imp-json').value); }catch(e){ toast('上面的 JSON 框里先粘贴旧队列数组', '', 'err'); return; }
+    if(Array.isArray(arr)){
+      arr.forEach(p => {
+        DB.items.push({ id: uid('c'), date: today(), time:'10:00',
+          title: (p.text||'').split('\n')[0].slice(0, 40) || '（旧帖子）',
+          form:'qa', plat:['fb'], model:'', status: p.status === 'posted' ? 'posted' : 'edited',
+          qaId:'', copies:{ zh:'', en: p.text || '' }, link: p.link || '', notes:'来自旧工作台队列' });
+      });
+      save(); render(); toast('已导入 ' + arr.length + ' 条旧帖子', '', 'ok');
+    } else {
+      const list = arr.posts || arr.fbPosts || (arr.items || []);
+      if(Array.isArray(list) && list.length){
+        list.forEach(p => DB.items.push({ id: uid('c'), date: today(), time:'10:00',
+          title:(p.text||'').split('\n')[0].slice(0,40) || '（旧帖子）', form:'qa', plat:['fb'],
+          model:'', status: p.status === 'posted' ? 'posted' : 'edited', qaId:'',
+          copies:{ zh:'', en:p.text||'' }, link:p.link||'', notes:'来自旧工作台' }));
+        save(); render(); toast('已导入 ' + list.length + ' 条', '', 'ok');
+      } else toast('没找到数组', '', 'err');
+    }
+  };
+}
+
+/* ============ X35 完整案例 ============ */
+const CASE35 = {
+  model:'X35',
+  slug:'x35-gradeability-35-percent-load',
+  qzh:'X35 在 35% 的坡上还能满载 3.5 吨吗？',
+  qen:'Can the X35 carry its full 3.5T load on a 35% slope?',
+  azh:'爬坡能力和载重量是两个独立指标：能爬多陡的坡，取决于当时货叉上的载重、轮胎类型和配重配置，要按载荷曲线看。不能把「额定 3.5 吨」和「35% 坡度」放在一句话里承诺。',
+  aen:'Gradeability and rated load are two separate figures. What gradient the truck can climb depends on the load on the forks, the tyre type and the counterweight — always read it off the load chart. Never combine the 3.5T rating with a gradient number in one sentence.',
+  shots:[
+    '空载上坡 · 正面机位 15 秒 —— 画面里必须有坡度参照物（路缘、标杆、水平仪），别只拍车',
+    '满载上坡 · 侧面机位 20 秒 —— 货叉上放标重物，镜头带到轮胎压地的变形',
+    '坡中停住再起步 · 特写轮胎与地面 10 秒 —— 这一段决定完播率，别剪掉',
+    '驾驶室视角 · 8 秒 —— 仪表、操纵手柄、驾驶视线',
+    '铭牌 + X35 型号特写 · 5 秒 —— 结尾给可信度，客户会截图放大看'
+  ],
+  script:[
+    '【0–3s｜客户原话钩子】',
+    '字幕上屏：Can the X35 carry its full 3.5T load on a 35% slope?',
+    '中文对照：X35 在 35% 的坡上还能满载 3.5 吨吗？',
+    '画面：车停在坡前，你站在坡底，手机竖拍，人入画',
+    '',
+    '【3–7s｜先给结论】',
+    '"Two separate numbers — never one promise."',
+    '字幕：爬坡能力 ≠ 载重量，两个指标分开看。',
+    '',
+    '【7–25s｜三镜头（18 秒）】',
+    '镜头1 · 侧面全景 8s：X35 满载上坡，带到轮胎与地面（取拍摄清单第 2 条）',
+    '镜头2 · 坡中停起步 5s：特写轮胎抓地、车身姿态（取拍摄清单第 3 条）',
+    '镜头3 · 驾驶室 5s：仪表与操纵，配一句"四驱在这里起作用"（取拍摄清单第 4 条）',
+    '',
+    '【25–29s｜口径】',
+    '能爬多陡，看载荷曲线：载重、轮胎、配重三个变量一起定。',
+    '我方给的是「额定载荷」和「爬坡能力」两个独立指标，不合并承诺。',
+    '⚠ 具体数值发布前必须与当期配置表核对，视频里不许出现"满载 3.5 吨能爬 35%"这种句子',
+    '',
+    '【29–32s｜CTA】',
+    '"Load chart & real slope test: fudyn.com/insights/x35-gradeability-35-percent-load/"',
+    '"WhatsApp +86 137 9360 0869 — send us your site slope and we reply with the chart."',
+    '',
+    '—— 剪辑参数 ——',
+    '画幅 9:16 ｜ 1080×1920 ｜ H.264 ｜ 单条 ≤5MB（站内嵌）或 YouTube 未列出',
+    '字幕：中英各一版，字号 ≥48px，底部留 15% 安全区',
+    'BGM：轻节奏，-18dB 以下；坡道现场原声要留（发动机声是可信度的一部分）'
+  ],
+  zh:'X35 越野叉车，35% 的坡还能满载 3.5 吨吗？\n\n先说结论：爬坡能力和载重量是两个指标，不能合在一起承诺。能爬多陡，看的是当时的载重、轮胎和配重——按载荷曲线查，不是按宣传语猜。\n\n这条视频里是空载和满载两组实拍，自己看轮胎和车身姿态。\n\n要载荷曲线和整车参数表，评论区留「X35」，或到 fudyn.com 查。\n#工程机械 #越野叉车 #叉车 #出口 #X35',
+  en:'Can the X35 rough-terrain forklift carry its full 3.5T load on a 35% slope?\n\nShort answer: gradeability and rated load are two separate numbers. What gradient you can climb depends on the load on the forks, the tyre type and the counterweight — read it off the load chart, not off a slogan.\n\nThis video shows both an empty and a fully loaded run on the same slope. Watch the tyres and the chassis attitude.\n\nLoad chart and full spec sheet: fudyn.com/insights/x35-gradeability-35-percent-load/\nWhatsApp +86 137 9360 0869\nEngineered in Weifang, China — Trusted Worldwide.\n#FUDYN #RoughTerrainForklift #X35 #MaterialHandling #ConstructionEquipment',
+  page:[
+    'H1（直接用客户原话英文）：' + 'Can the X35 Rough-Terrain Forklift Carry 3.5T on a 35% Slope?',
+    '首段结论（60 字内）：Gradeability and rated load are independent figures; the load chart decides what your site can do.',
+    '第 2 段：把「额定载荷」和「爬坡能力」分成两小节讲，各给一句定义 + 一句适用工况',
+    '第 3 段：载荷曲线表（你的真实数值，待填）+ 整车参数表（额定载荷 / 最大起升高度 / 轮胎规格 / 发动机 / 整机重量）',
+    '第 4 段：实测视频 30–60 秒，H.264 1080p，≤5MB，或 YouTube 未列出嵌入（不自动播放）',
+    '第 5 段：工况选择建议（平地院子 / 泥地 / 坡道工地 各推荐一档）+ CTA（WhatsApp + 询盘按钮）',
+    '内链：本页 → /products/x35/ → /request-a-quote/；页脚固定 WhatsApp 与邮箱',
+    'SEO：title 用 H1 同句；description 写结论；发布当天在 Rank Math 重新生成并提交 sitemap'
+  ],
+  dist:[
+    'D0 18:30 抖音（中文主片 32 秒）',
+    'D0 19:30 视频号（同片）',
+    'D0 20:30 小红书（同片 + 图文首图用铭牌特写）',
+    'D1 10:00 Facebook（英文版，link 指向 /insights/ 问答页）',
+    'D1 11:00 Instagram（英文，9:16 同片）',
+    'D1 12:00 TikTok（英文，标题换成问句，挂 #roughterrainforklift）',
+    'D2 10:00 YouTube（60 秒长版，未列出）+ 站内问答页上线 + 提交 sitemap'
+  ]
+};
+
+function viewCase(){
+  const done = DB.qa.some(q => q.slug === CASE35.slug);
+  const step = (n, title, body, extra) => `<div class="card card-pad mb12">
+      <div class="card-title"><span><span class="badge b-sched" style="margin-right:8px">${n}</span>${esc(title)}</span>${extra||''}</div>
+      <div class="small" style="line-height:1.9;white-space:pre-wrap">${body}</div>
+    </div>`;
+
+  $('#main').innerHTML = head('完整案例 · X35 越野叉车',
+    '一条真事从头走到尾：客户问的一句话，怎么变成 5 个镜头、32 秒成片、一个英文问答页、一张周排期表。照着这条改机型就能复制。',
+    `<button class="btn primary" id="case-write">${done ? '已在你的数据里' : '一键写入我的数据'}</button>`) +
+    `<div class="hl">案例里的数字全部标成「待核验」：X35 的额定载荷、爬坡能力、载荷曲线，发布前必须按当期配置表核对。这条案例教的是**怎么讲**，不是替你定参数。</div>` +
+    step('1','客户问题（来源：WhatsApp 询盘）',
+      `客户原话（中）：${CASE35.qzh}
+客户原话（英）：${CASE35.qen}
+答复口径：${CASE35.azh}
+站内页 slug：/insights/${CASE35.slug}/`,
+      '<button class="btn sm" data-copy35="q">复制问题与口径</button>') +
+    step('2','手机实拍清单（5 个镜头，约 3 分钟素材）',
+      CASE35.shots.map((s,i) => (i+1) + ') ' + s).join('\n')) +
+    step('3','32 秒脚本（客户问答型五段）',
+      `<pre class="copy" style="max-height:400px">${esc(CASE35.script.join('\n'))}</pre>`,
+      '<button class="btn sm" data-copy35="script">复制脚本</button>') +
+    step('4','平台文案（中 / 英各一版）',
+      `<b>中文（抖音 / 小红书 / 视频号）</b>
+<pre class="copy" style="max-height:200px">${esc(CASE35.zh)}</pre>
+<b>英文（FB / IG / TikTok / YouTube）</b>
+<pre class="copy" style="max-height:220px">${esc(CASE35.en)}</pre>`,
+      '<button class="btn sm" data-copy35="zh">复制中文</button><button class="btn sm" data-copy35="en">复制英文</button>') +
+    step('5','配套 3D（L1，第 5 天交 2 张）',
+      `任务：X35 四驱传动与配重布局剖切图（2 张）
+工具：SolidWorks 剖切 + 部件标注
+用途：问答页与产品页配图——用一张图解释「坡上为什么要四驱」，比说十句话有用
+边界：L1 只做静帧，不做动画；L2 的 8 秒爬坡姿态动画排到第 5–8 周`) +
+    step('6','站内页结构（英文，一问一页）',
+      CASE35.page.map((s,i) => (i+1) + ') ' + s).join('\n'),
+      '<button class="btn sm" data-copy35="page">复制页面结构</button>') +
+    step('7','分发与台账',
+      CASE35.dist.join('\n') + `
+
+台账要填的五个数：曝光 / 互动 / 主页访问 / 站内访问 / 询盘，加一条结论（一句话）。
+判断标准：完播 ≥30% 说明钩子成立；站内访问 >0 说明 CTA 有效；有询盘才叫跑通。`) +
+    `<div class="card card-pad">
+      <div class="card-title">复制这条案例的下一步</div>
+      <div class="small muted" style="line-height:1.9">
+        · 换机型：把 X35 换成 ZL30 装载机或 PS100 破碎锤，镜头清单按工况改，五段结构不动<br>
+        · 换问题：问答库里任选一条，脚本工坊会自动套这个结构<br>
+        · 别跳级：先出 L1 静帧图，L2 动画排到第 5 周以后，L3 交互排到第 9 周
+      </div>
+    </div>`;
+
+  $('#case-write').onclick = () => {
+    if(DB.qa.some(q => q.slug === CASE35.slug)){ toast('已经在你的数据里了', '去问答库看 slug 为 ' + CASE35.slug + ' 的那条', 'ok'); return; }
+    writeCase35();
+  };
+  $$('[data-copy35]').forEach(b => b.onclick = () => {
+    const k = b.dataset.copy35;
+    const map = {
+      q: `客户原话（中）：${CASE35.qzh}\n客户原话（英）：${CASE35.qen}\n答复口径：${CASE35.azh}\n英文口径：${CASE35.aen}\n站内页：/insights/${CASE35.slug}/`,
+      script: CASE35.script.join('\n'),
+      zh: CASE35.zh,
+      en: CASE35.en,
+      page: CASE35.page.join('\n')
+    };
+    copyText(map[k] || '', '内容');
+  });
+}
+
+function writeCase35(){
+  const qaId = uid('qa');
+  DB.qa.unshift({ id:qaId, zh:CASE35.qzh, en:CASE35.qen, model:'X35', scope:'整车/爬坡',
+    source:'WhatsApp 询盘 2026-12', answerZh:CASE35.azh, answerEn:CASE35.aen,
+    verified:false, slug:CASE35.slug, pageStatus:'draft', hits:0 });
+  const t0 = new Date();
+  const plan = [
+    {off:0, time:'18:30', title:'X35 满载爬坡实测（中文主片 32 秒）', plat:['dy','sph','xhs'], form:'qa', status:'idea'},
+    {off:1, time:'10:00', title:'Can the X35 climb a 35% slope fully loaded?', plat:['fb','ig','tt'], form:'qa', status:'idea'},
+    {off:2, time:'10:00', title:'X35 爬坡与载荷曲线（60 秒长版，站内嵌）', plat:['yt','site'], form:'compare', status:'idea'}
+  ];
+  plan.forEach(p => {
+    DB.items.push({ id:uid('c'), date:dkey(addDays(t0, p.off)), time:p.time, title:p.title, form:p.form,
+      plat:p.plat, model:'X35', status:p.status, qaId, videoLink:'', link:'', notes:'X35 完整案例', copies:{zh:'',en:''} });
+  });
+  DB.tasks3d.push({ id:uid('d3'), level:'L1', title:'X35 四驱传动与配重布局剖切图（2 张）', model:'X35',
+    tool:'SolidWorks 剖切 + 标注', status:'todo', due:dkey(addDays(t0,5)),
+    note:'问答页与产品页配图：用一张图解释「坡上为什么要四驱」' });
+  DB.pages.unshift({ id:uid('pg'), name:'英文问答页：X35 35% 坡满载问题', path:'/insights/' + CASE35.slug + '/',
+    type:'问答页', status:'doing', note:'H1 用客户原话英文；正文含载荷曲线表 + 实测视频 + CTA' });
+  save();
+  toast('已写入 1 条问答 / 3 条内容卡 / 1 个 3D 任务 / 1 个页面任务', '去问答库、排期日历、3D 任务看', 'ok');
+  DB.ui.view = 'qa'; save(); render();
+}
+
+/* ============ 弹窗：内容卡 ============ */
+function modal(title, bodyHtml, footHtml){
+  $('#modal-box').innerHTML = `<div class="modal-head"><span>${esc(title)}</span><span class="x" data-close>✕</span></div>
+    <div class="modal-body">${bodyHtml}</div><div class="modal-foot">${footHtml||''}</div>`;
+  $('#modal-root').classList.add('open');
+  $$('#modal-box [data-close], #modal-root .modal-mask').forEach(el => el.onclick = closeModal);
+}
+function closeModal(){ $('#modal-root').classList.remove('open'); }
+
+function openItem(id, date, preset){
+  const it = id ? DB.items.find(x => x.id === id) : null;
+  const p = preset || {};
+  const v = it || { id:'', date: date || today(), time:'10:00', title: p.title || '', form: p.form || 'qa',
+    plat: ['fb','dy'], model: p.model || '', status:'idea', qaId: p.qaId || '', videoLink:'', link:'', notes:'',
+    copies:{ zh:'', en:'' } };
+  modal(it ? '编辑内容卡' : '新建内容卡', `
+    <div class="field"><label>标题</label><input id="f-title" value="${esc(v.title)}" placeholder="例：X30 越野叉车 35% 坡道作业实拍"></div>
+    <div class="row">
+      <div class="field" style="flex:1"><label>日期</label><input id="f-date" type="date" value="${esc(v.date)}"></div>
+      <div class="field" style="flex:1"><label>时间</label><input id="f-time" type="time" value="${esc(v.time)}"></div>
+    </div>
+    <div class="row">
+      <div class="field" style="flex:1"><label>形态</label><select id="f-form">
+        ${Object.keys(FORM).map(k => `<option value="${k}" ${v.form===k?'selected':''}>${FORM[k]}</option>`).join('')}
+      </select></div>
+      <div class="field" style="flex:1"><label>机型</label><input id="f-model" value="${esc(v.model)}" placeholder="X30 4WD / ZL30 / PS100"></div>
+      <div class="field" style="flex:1"><label>状态</label><select id="f-status">
+        ${Object.keys(STATUS).map(k => `<option value="${k}" ${v.status===k?'selected':''}>${STATUS[k].label}</option>`).join('')}
+      </select></div>
+    </div>
+    <div class="field"><label>发布平台（多选）</label>
+      <div class="row" id="f-plats">
+        ${Object.keys(PLATFORMS).map(p2 => `<label class="tab ${(v.plat||[]).includes(p2)?'active':''}" style="cursor:pointer">
+          <input type="checkbox" data-plat="${p2}" ${(v.plat||[]).includes(p2)?'checked':''} style="display:none">
+          ${PLATFORMS[p2].name}</label>`).join('')}
+      </div>
+    </div>
+    <div class="field"><label>关联问答</label><select id="f-qa">
+      <option value="">（不关联）</option>
+      ${DB.qa.map(q => `<option value="${q.id}" ${v.qaId===q.id?'selected':''}>${esc(q.zh.slice(0,30))}</option>`).join('')}
+    </select></div>
+    <div class="field"><label>备注 / 拍摄要点</label><textarea id="f-notes" rows="3">${esc(v.notes)}</textarea></div>
+    ${it ? `<div class="field"><label>发布链接</label><input id="f-link" value="${esc(v.link)}"></div>` : ''}
+  `, `<button class="btn ghost" data-close>取消</button>
+      ${it ? `<button class="btn danger" id="f-del">删除</button>` : ''}
+      <button class="btn primary" id="f-save">保存</button>`);
+
+  $$('#f-plats .tab').forEach(t => t.onclick = (e) => {
+    e.preventDefault();
+    const cb = t.querySelector('input');
+    cb.checked = !cb.checked;
+    t.classList.toggle('active', cb.checked);
+  });
+  $('#f-save').onclick = () => {
+    const plats = $$('#f-plats input[data-plat]').filter(c => c.checked).map(c => c.dataset.plat);
+    const data = {
+      title: $('#f-title').value.trim() || '（未命名内容）',
+      date: $('#f-date').value || today(),
+      time: $('#f-time').value || '10:00',
+      form: $('#f-form').value, model: $('#f-model').value.trim(), status: $('#f-status').value,
+      plat: plats, qaId: $('#f-qa').value, notes: $('#f-notes').value.trim(),
+      link: it ? $('#f-link').value.trim() : ''
+    };
+    if(it) Object.assign(it, data);
+    else DB.items.push(Object.assign({ id: uid('c'), videoLink:'', copies:{zh:'',en:''}, link:'' }, data));
+    save(); closeModal(); render(); toast('已保存', '', 'ok');
+  };
+  if(it) $('#f-del').onclick = () => {
+    if(!confirm('删除这条内容？')) return;
+    DB.items = DB.items.filter(x => x.id !== it.id);
+    save(); closeModal(); render(); toast('已删除');
+  };
+}
+
+/* ============ 弹窗：问答 / 素材 / 3D / 站点页 / 台账 ============ */
+function openQA(id){
+  const q = id ? DB.qa.find(x => x.id === id) : { id:'', zh:'', en:'', model:'', scope:'', source:'', answerZh:'', answerEn:'', verified:false, slug:'', pageStatus:'todo', hits:0 };
+  modal(id ? '编辑问题' : '录入客户问题', `
+    <div class="field"><label>客户原话（中文）</label><textarea id="q-zh" rows="2">${esc(q.zh)}</textarea></div>
+    <div class="field"><label>英文版（站内页标题用这句）</label><input id="q-en" value="${esc(q.en)}"></div>
+    <div class="row">
+      <div class="field" style="flex:1"><label>机型</label><input id="q-model" value="${esc(q.model)}"></div>
+      <div class="field" style="flex:1"><label>范围</label><input id="q-scope" value="${esc(q.scope)}" placeholder="整车/属具/售后/物流/认证"></div>
+    </div>
+    <div class="field"><label>来源</label><input id="q-source" value="${esc(q.source)}" placeholder="WhatsApp 印尼客户 2026-12"></div>
+    <div class="field"><label>答复口径（中文）</label><textarea id="q-az" rows="2">${esc(q.answerZh)}</textarea></div>
+    <div class="field"><label>答复口径（英文）</label><textarea id="q-ae" rows="2">${esc(q.answerEn)}</textarea></div>
+    <div class="row">
+      <div class="field" style="flex:2"><label>站内页 slug</label><input id="q-slug" value="${esc(q.slug)}" placeholder="2wd-vs-4wd-rough-terrain-forklift"></div>
+      <div class="field" style="flex:1"><label>页面状态</label><select id="q-page">
+        <option value="todo" ${q.pageStatus==='todo'?'selected':''}>待写</option>
+        <option value="draft" ${q.pageStatus==='draft'?'selected':''}>已成稿</option>
+        <option value="published" ${q.pageStatus==='published'?'selected':''}>已上线</option>
+      </select></div>
+    </div>
+    <label class="check small"><input type="checkbox" id="q-ver" ${q.verified?'checked':''}> 口径已核验（参数/报价与站内一致）</label>
+  `, `<button class="btn ghost" data-close>取消</button>${id?'<button class="btn danger" id="q-del">删除</button>':''}
+      <button class="btn primary" id="q-save">保存</button>`);
+  $('#q-save').onclick = () => {
+    const d = { zh:$('#q-zh').value.trim(), en:$('#q-en').value.trim(), model:$('#q-model').value.trim(),
+      scope:$('#q-scope').value.trim(), source:$('#q-source').value.trim(),
+      answerZh:$('#q-az').value.trim(), answerEn:$('#q-ae').value.trim(),
+      slug:$('#q-slug').value.trim() || ('q-' + Date.now()), pageStatus:$('#q-page').value,
+      verified:$('#q-ver').checked };
+    if(id) Object.assign(q, d); else DB.qa.unshift(Object.assign({ id:uid('qa'), hits:0 }, d));
+    save(); closeModal(); render(); toast('已保存', '', 'ok');
+  };
+  if(id) $('#q-del').onclick = () => { if(!confirm('删除这个问题？')) return;
+    DB.qa = DB.qa.filter(x => x.id !== id); save(); closeModal(); render(); };
+}
+
+function openAsset(id){
+  const a = id ? DB.assets.find(x => x.id === id) : { id:'', date: today(), machine:'', scene:'', dur:'', where:'', tags:'', usable:'高', note:'' };
+  modal(id ? '编辑素材' : '登记素材', `
+    <div class="row">
+      <div class="field" style="flex:1"><label>拍摄日期</label><input id="a-date" type="date" value="${esc(a.date)}"></div>
+      <div class="field" style="flex:1"><label>时长</label><input id="a-dur" value="${esc(a.dur)}" placeholder="2:40"></div>
+    </div>
+    <div class="row">
+      <div class="field" style="flex:1"><label>机型</label><input id="a-m" value="${esc(a.machine)}" placeholder="X30 4WD"></div>
+      <div class="field" style="flex:1"><label>场景</label><input id="a-sc" value="${esc(a.scene)}" placeholder="厂区坡道 / 装柜 / 客户现场"></div>
+    </div>
+    <div class="field"><label>存在哪里</label><input id="a-w" value="${esc(a.where)}" placeholder="手机相册 / 文件名 / D 盘路径"></div>
+    <div class="field"><label>标签（逗号分隔）</label><input id="a-t" value="${esc(a.tags)}" placeholder="坡道,转向,载重"></div>
+    <div class="field"><label>可用性</label><select id="a-u">
+      <option ${a.usable==='高'?'selected':''}>高</option><option ${a.usable==='中'?'selected':''}>中</option><option ${a.usable==='低'?'selected':''}>低</option>
+    </select></div>
+    <div class="field"><label>备注</label><textarea id="a-n" rows="2">${esc(a.note)}</textarea></div>
+  `, `<button class="btn ghost" data-close>取消</button>${id?'<button class="btn danger" id="a-del">删除</button>':''}
+      <button class="btn primary" id="a-save">保存</button>`);
+  $('#a-save').onclick = () => {
+    const d = { date:$('#a-date').value, dur:$('#a-dur').value.trim(), machine:$('#a-m').value.trim(),
+      scene:$('#a-sc').value.trim(), where:$('#a-w').value.trim(), tags:$('#a-t').value.trim(),
+      usable:$('#a-u').value, note:$('#a-n').value.trim() };
+    if(id) Object.assign(a, d); else DB.assets.unshift(Object.assign({ id:uid('as') }, d));
+    save(); closeModal(); render(); toast('已保存', '', 'ok');
+  };
+  if(id) $('#a-del').onclick = () => { if(!confirm('删除这条素材？')) return;
+    DB.assets = DB.assets.filter(x => x.id !== id); save(); closeModal(); render(); };
+}
+
+function open3D(id, level){
+  const t = id ? DB.tasks3d.find(x => x.id === id) : { id:'', level: level || 'L1', title:'', model:'', tool:'', status:'todo', due:'', note:'' };
+  modal(id ? '编辑 3D 任务' : '新建 3D 任务', `
+    <div class="row">
+      <div class="field" style="flex:1"><label>级别</label><select id="d-level">
+        <option value="L1" ${t.level==='L1'?'selected':''}>L1 静帧级</option>
+        <option value="L2" ${t.level==='L2'?'selected':''}>L2 动画级</option>
+        <option value="L3" ${t.level==='L3'?'selected':''}>L3 交互级</option>
+      </select></div>
+      <div class="field" style="flex:1"><label>状态</label><select id="d-status">
+        <option value="todo" ${t.status==='todo'?'selected':''}>待开始</option>
+        <option value="doing" ${t.status==='doing'?'selected':''}>进行中</option>
+        <option value="done" ${t.status==='done'?'selected':''}>已完成</option>
+      </select></div>
+      <div class="field" style="flex:1"><label>截止</label><input id="d-due" type="date" value="${esc(t.due)}"></div>
+    </div>
+    <div class="field"><label>任务</label><input id="d-title" value="${esc(t.title)}" placeholder="X30 整车剖切：液压与转向布局"></div>
+    <div class="row">
+      <div class="field" style="flex:1"><label>机型</label><input id="d-model" value="${esc(t.model)}"></div>
+      <div class="field" style="flex:1"><label>工具链</label><input id="d-tool" value="${esc(t.tool)}" placeholder="SolidWorks / Composer / Blender+Three.js"></div>
+    </div>
+    <div class="field"><label>备注</label><textarea id="d-note" rows="2">${esc(t.note)}</textarea></div>
+  `, `<button class="btn ghost" data-close>取消</button>${id?'<button class="btn danger" id="d-del">删除</button>':''}
+      <button class="btn primary" id="d-save">保存</button>`);
+  $('#d-save').onclick = () => {
+    const d = { level:$('#d-level').value, status:$('#d-status').value, due:$('#d-due').value,
+      title:$('#d-title').value.trim() || '（未命名）', model:$('#d-model').value.trim(),
+      tool:$('#d-tool').value.trim(), note:$('#d-note').value.trim() };
+    if(id) Object.assign(t, d); else DB.tasks3d.unshift(Object.assign({ id:uid('d3') }, d));
+    save(); closeModal(); render(); toast('已保存', '', 'ok');
+  };
+  if(id) $('#d-del').onclick = () => { if(!confirm('删除这个任务？')) return;
+    DB.tasks3d = DB.tasks3d.filter(x => x.id !== id); save(); closeModal(); render(); };
+}
+
+function openPage(id){
+  const p = id ? DB.pages.find(x => x.id === id) : { id:'', name:'', path:'', type:'问答页', status:'todo', note:'' };
+  modal(id ? '编辑页面任务' : '新增页面任务', `
+    <div class="field"><label>页面名称</label><input id="p-name" value="${esc(p.name)}"></div>
+    <div class="row">
+      <div class="field" style="flex:1"><label>路径</label><input id="p-path" value="${esc(p.path)}" placeholder="/insights/..."></div>
+      <div class="field" style="flex:1"><label>类型</label><input id="p-type" value="${esc(p.type)}"></div>
+      <div class="field" style="flex:1"><label>状态</label><select id="p-status">
+        <option value="todo" ${p.status==='todo'?'selected':''}>待做</option>
+        <option value="doing" ${p.status==='doing'?'selected':''}>进行中</option>
+        <option value="done" ${p.status==='done'?'selected':''}>已上线</option>
+      </select></div>
+    </div>
+    <div class="field"><label>备注</label><textarea id="p-note" rows="2">${esc(p.note)}</textarea></div>
+  `, `<button class="btn ghost" data-close>取消</button>${id?'<button class="btn danger" id="p-del">删除</button>':''}
+      <button class="btn primary" id="p-save">保存</button>`);
+  $('#p-save').onclick = () => {
+    const d = { name:$('#p-name').value.trim() || '（未命名）', path:$('#p-path').value.trim(),
+      type:$('#p-type').value.trim(), status:$('#p-status').value, note:$('#p-note').value.trim() };
+    if(id) Object.assign(p, d); else DB.pages.unshift(Object.assign({ id:uid('pg') }, d));
+    save(); closeModal(); render(); toast('已保存', '', 'ok');
+  };
+  if(id) $('#p-del').onclick = () => { if(!confirm('删除这个页面任务？')) return;
+    DB.pages = DB.pages.filter(x => x.id !== id); save(); closeModal(); render(); };
+}
+
+function openLedger(id){
+  const r = id ? DB.ledger.find(x => x.id === id) : { id:'', date: today(), title:'', plat:'fb', link:'', views:0, engage:0, visits:0, inquiry:0, note:'' };
+  modal(id ? '编辑台账' : '记一行台账', `
+    <div class="row">
+      <div class="field" style="flex:1"><label>日期</label><input id="l-date" type="date" value="${esc(r.date)}"></div>
+      <div class="field" style="flex:1"><label>平台</label><select id="l-plat">
+        ${Object.keys(PLATFORMS).map(p => `<option value="${p}" ${r.plat===p?'selected':''}>${PLATFORMS[p].name}</option>`).join('')}
+      </select></div>
+    </div>
+    <div class="field"><label>内容</label><input id="l-title" value="${esc(r.title)}"></div>
+    <div class="field"><label>链接</label><input id="l-link" value="${esc(r.link)}"></div>
+    <div class="row">
+      <div class="field" style="flex:1"><label>曝光</label><input id="l-views" type="number" value="${r.views||0}"></div>
+      <div class="field" style="flex:1"><label>互动</label><input id="l-engage" type="number" value="${r.engage||0}"></div>
+      <div class="field" style="flex:1"><label>站内访问</label><input id="l-visits" type="number" value="${r.visits||0}"></div>
+      <div class="field" style="flex:1"><label>询盘</label><input id="l-inq" type="number" value="${r.inquiry||0}"></div>
+    </div>
+    <div class="field"><label>结论（一条就够）</label><input id="l-note" value="${esc(r.note)}" placeholder="坡道镜头完播最高，下条继续"></div>
+  `, `<button class="btn ghost" data-close>取消</button>${id?'<button class="btn danger" id="l-del">删除</button>':''}
+      <button class="btn primary" id="l-save">保存</button>`);
+  $('#l-save').onclick = () => {
+    const d = { date:$('#l-date').value, plat:$('#l-plat').value, title:$('#l-title').value.trim(),
+      link:$('#l-link').value.trim(), views:+$('#l-views').value||0, engage:+$('#l-engage').value||0,
+      visits:+$('#l-visits').value||0, inquiry:+$('#l-inq').value||0, note:$('#l-note').value.trim() };
+    if(id) Object.assign(r, d); else DB.ledger.unshift(Object.assign({ id:uid('lg') }, d));
+    save(); closeModal(); render(); toast('已保存', '', 'ok');
+  };
+  if(id) $('#l-del').onclick = () => { if(!confirm('删除这行？')) return;
+    DB.ledger = DB.ledger.filter(x => x.id !== id); save(); closeModal(); render(); };
+}
+
+function openPostResult(id){
+  const i = DB.items.find(x => x.id === id);
+  if(!i) return;
+  modal('回填发布信息', `
+    <div class="small muted mb12">${esc(i.title)}</div>
+    <div class="field"><label>发布链接</label><input id="r-link" placeholder="https://..."></div>
+    <div class="tiny">标记已发后会自动在台账里加一行，之后填数据就行。</div>
+  `, `<button class="btn ghost" data-close>取消</button><button class="btn primary" id="r-ok">标记已发布</button>`);
+  $('#r-ok').onclick = () => {
+    const link = $('#r-link').value.trim();
+    i.status = 'posted'; i.link = link;
+    DB.ledger.unshift({ id: uid('lg'), date: today(), title: i.title, plat:(i.plat||['fb'])[0],
+      link, views:0, engage:0, visits:0, inquiry:0, note:'待填数据' });
+    save(); closeModal(); render(); toast('已标记发布', '在台账里补数据', 'ok');
+  };
+}
+function advance(id){
+  const i = DB.items.find(x => x.id === id);
+  if(!i) return;
+  const nx = STATUS[i.status] && STATUS[i.status].next;
+  if(!nx){ toast('已经发完了', '', 'ok'); return; }
+  i.status = nx; save(); render();
+  toast('状态推进到：' + STATUS[nx].label);
+}
+
+/* ============ 启动 ============ */
+function closeSidebar(){ const sb = $('#sidebar'); if(sb) sb.classList.remove('open'); }
+function boot(){
+  load();
+  if(!DB.ui) DB.ui = {week:0, calFilter:'all', qaFilter:'all', view:'today'};
+  if(!DB.settings.targets) DB.settings.targets = {weekMaster:3, pages12w:20, monthInquiry:5};
+  render();
+  $('#menu-toggle').onclick = () => {
+    const sb = $('#sidebar');
+    sb.classList.toggle('open');
+  };
+  $('#theme-toggle').onclick = () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const nx = cur === 'dark' ? '' : 'dark';
+    if(nx) document.documentElement.setAttribute('data-theme', nx);
+    else document.documentElement.removeAttribute('data-theme');
+    localStorage.setItem('fudyn.social.theme', nx || 'light');
+  };
+  const th = localStorage.getItem('fudyn.social.theme');
+  if(th === 'dark') document.documentElement.setAttribute('data-theme','dark');
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+}
+boot();
+</script>
+</body>
+</html>
