@@ -115,7 +115,17 @@ Three.js 本身是浏览器 3D 渲染和交互框架，不是 CAD 建模器；�
 - 后续如确认试用，应先在非生产 Windows 环境或虚拟机中测试简单零件，并与人工建模结果对比。
 - 自媒体 3D 工作台继续独立迭代；SolidWorks Automation Skill 只作为上游工程资产生产和导出工具，不替代 Three.js 展示层。
 
-## 9. 参考来源
+## 9. 最终操作结论
+
+**SolidWorks Automation Skill 与自媒体 3D 工作台不是二选一，而是上下游配合关系。**
+
+- **SolidWorks Automation Skill 是生产端**：负责把参数、图纸、模板和工程需求转化为 CAD 模型、工程图、BOM 与可导出文件；适合重复改型、标准件、孔槽、装配和出图等规则明确的工作。
+- **Three.js/自媒体 3D 工作台是展示端**：负责把已经确认的模型轻量化、动画化，并嵌入独立站、短视频、社媒和询盘流程；不承担可制造 CAD 建模、公差计算、工程图生成和制造审核。
+- **推荐主链路**：`参数/图纸/已有模板 → SolidWorks 或 CAXA 工程设计 → SolidWorks Automation Skill 辅助改型与导出 → STEP/STL/GLB 轻量化 → Three.js 网页展示与动画 → 独立站/社媒/短视频/询盘转化 → 客户需求回流 CAD 与报价`。
+- **X35 试点原则**：先整理真实参数和已有模型，只自动化规则明确的部件；整机结构、安全件、液压、承重、公差、工艺和出口资料必须由工程人员复核。未经验证的动画不得宣传为真实功能。
+- **后续启用条件**：完成源码、依赖、MCP 配置、文件覆盖、联网行为、回滚机制和 SolidWorks 版本兼容性审查；先在非生产环境测试简单零件，再决定是否接入正式外贸工作台。
+
+## 10. 参考来源
 
 - https://github.com/wzyn20051216/solidworks-automation-skill
 - https://agentindex.app/en/tool/wzyn20051216-solidworks-automation-skill/
